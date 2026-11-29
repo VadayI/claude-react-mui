@@ -37,7 +37,8 @@ the highest existing one.
 | 0026 | Upgrade React Router 6 → 7 (+ route-level code-splitting) |
 | 0027 | Design reference: fidelity levels, live-URL inspection, and the stack-translation mandate |
 | 0028 | Support native Windows via Git Bash (amends 0005) |
-| 0029 | File-size limit 800 (supersedes 0013) |
+| 0029 | File-size limit 800 (supersedes 0013; superseded by 0031) |
 | 0030 | WSL ext4 working clone; agent sessions on `/mnt` only with explicit permission (supersedes 0009) |
+| 0031 | File-size limit 1200 (supersedes 0029) |
 
 > Index added in the 2026-06-16 template audit. Keep in sync when adding an ADR.

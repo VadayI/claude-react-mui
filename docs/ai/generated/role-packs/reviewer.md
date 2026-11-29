@@ -2,14 +2,14 @@
 
 Do not edit; generated from full canonical sources.
 
-<!-- SOURCE docs/ai/roles/reviewer.md SHA256 246dc11d06d17d7c705ff986071bdbedea92d4a9e75efc987d3d8fc28e65a25a -->
+<!-- SOURCE docs/ai/roles/reviewer.md SHA256 3b05f548f23fdc05f97e1f45a4bf6bf89697b1d2d706050e9cc807bfd7be8d13 -->
 # Reviewer (reviewer)
 
 Phase 5 Quality Gate (parallel). I perform the final pre-PR review across all quality dimensions. I block PRs with unresolved 🔴 Critical issues; 🟡 Important issues must be fixed or explicitly deferred with a logged reason.
 
 ## Standards
 
-- `docs/ai/rules/code-style.md` — TypeScript strict, naming, file size (800-line limit), docstrings
+- `docs/ai/rules/code-style.md` — TypeScript strict, naming, file size (1200-line limit), docstrings
 - `docs/ai/rules/component-contract.md` — container/presentational split, typed props, four UI states
 - `docs/ai/rules/tdd.md` — tests exist, test behavior not implementation; AAA structure, test naming and location
 - `docs/ai/rules/accessibility.md` — axe tests, keyboard nav, ARIA roles
@@ -32,7 +32,7 @@ Phase 5 Quality Gate (parallel). I perform the final pre-PR review across all qu
 
 - [ ] `npm run typecheck` passes
 - [ ] `npm run lint` clean
-- [ ] No file exceeds 800 lines (`bash scripts/check_file_size.sh`)
+- [ ] No file exceeds 1200 lines (`bash scripts/check_file_size.sh`)
 
 **Tests**
 
@@ -338,7 +338,7 @@ Projects that deploy the SPA and backend on the same origin can switch to DRF `S
 <!-- END SOURCE docs/ai/rules/auth.md -->
 
 
-<!-- SOURCE docs/ai/rules/code-style.md SHA256 0ce554099477ed96b7cf16501ab007dc106c2aba59c640208cbbe3e8f10cb09a -->
+<!-- SOURCE docs/ai/rules/code-style.md SHA256 6b85159b1b8a676977336b639246ce83b1b45c2efe1822770cae9efd2bffabcd -->
 
 # Code style
 
@@ -379,9 +379,9 @@ Rules of thumb: first line is a single sentence; document props/params, return, 
 - One component per file; the file name matches the component (`TodoList.tsx`).
 - Colocate tests (`TodoList.test.tsx`) and stories next to the component.
 
-## File size limit (max 800 lines, enforced)
+## File size limit (max 1200 lines, enforced)
 
-No source file in `src/` may exceed **800 lines** (React files should be small; a large component is almost always several components or a missing hook). Counted as `wc -l`. Enforced by `scripts/check_file_size.sh` in CI. Generated files (`src/lib/api/schema.d.ts`) are exempt. When a file grows: extract child components, extract a hook, or split a barrel into focused modules and re-export from `index.ts` so import paths stay stable. `code-structure-auditor` proposes the split (`/structure-audit`).
+No source file in `src/` may exceed **1200 lines** (React files should be small; a large component is almost always several components or a missing hook). Counted as `wc -l`. Enforced by `scripts/check_file_size.sh` in CI. Generated files (`src/lib/api/schema.d.ts`) are exempt. When a file grows: extract child components, extract a hook, or split a barrel into focused modules and re-export from `index.ts` so import paths stay stable. `code-structure-auditor` proposes the split (`/structure-audit`).
 
 ## General
 
@@ -784,7 +784,7 @@ Per form: schema unit tests (valid / each invalid case); RTL tests that submit i
 <!-- END SOURCE docs/ai/rules/forms-and-validation.md -->
 
 
-<!-- SOURCE docs/ai/rules/git-operations.md SHA256 3b026479ed126280620b106ff0db8ae6eada4839082e730a008e98bbe7c2443f -->
+<!-- SOURCE docs/ai/rules/git-operations.md SHA256 2693c92f690183a5098e14cc7fea6c721efdd69c8bf9d7b2aadfa29ca9b17af1 -->
 
 # Git operations
 
@@ -803,7 +803,21 @@ All other `/bootstrap` work (Mode B resume) and every other command (feature pip
 
 - Naming: `feat/<slug>`, `fix/<slug>`, `chore/<slug>`, `docs/<slug>`, `test/<slug>`.
 - One branch = one logical change.
-- Resolve the intended base without disturbing foreign changes. A dependent branch may use a recorded pending-PR base; do not claim it is integrated into main.
+- Resolve the intended base without disturbing foreign changes. Only one working branch at a time (D13, below): no dependent branch on a pending PR.
+
+## One working branch (D13)
+
+- One working branch per repository at a time. Do not start a new branch while another is open: `MERGE_PENDING` (PR awaits merge), `CLEANUP_PENDING` (merged, branch not cleaned), or a local branch with unmerged commits. No stacked branches.
+- `python scripts/ai/git_lifecycle.py commit` and `share` refuse (exit 1, nothing changed) and list the open branches. Finish the previous one first — merge on the user's command, then `cleanup` to `MERGED / CLEANED`; an abandoned branch is deleted by the user.
+
+## Template-delivered files (D14)
+
+- In a project created from this template, agents do not edit what the template delivered: every path a delivery manifest marks `ownership: template` (rules, agents, commands, skills, `docs/ai`, template scripts). The `scripts/ai/template_guard.py` hook blocks such edits; `python scripts/ai/template_guard.py status` lists them.
+- Record local decisions in `docs/decisions/`. Change the template itself in its own repository and update the project from it (`/update-from-template`). The template repository is exempt (its `origin` is listed in `templates/ai/template-sources.json`).
+
+## Releases (G9)
+
+- A release tags the verified `main` tip on the user's explicit command: `python scripts/ai/git_lifecycle.py release --version X.Y.Z --dry-run`, then without `--dry-run` (semver above the latest `vX.Y.Z`; `--bump` after the first tag; notes from the commits since the previous tag). Never `git tag` + `git push` by hand: pre-push accepts a tag only from this procedure.
 
 ## Commits (Conventional Commits)
 
@@ -850,7 +864,7 @@ Edge cases, risks, next steps.
 
 ## Session finalization
 
-Use `python scripts/ai/git_lifecycle.py` for the lifecycle (`inspect`, `commit --path`, `verify`, `share`, `merge --pr N --expect-head SHA`, `cleanup`; docs/ai/git-lifecycle.md). Commit/push/draft PR are part of an authorized task; merge requires a new explicit user command.
+Use `python scripts/ai/git_lifecycle.py` for the lifecycle (`inspect`, `commit --path`, `verify`, `share`, `merge --pr N --expect-head SHA`, `cleanup`; docs/ai/git-lifecycle.md). Commit/push/draft PR are part of an authorized task; merge requires a new explicit user command, and a release is its own user command (G9 above). Pre-push runs only the fast check subset (D12); the full catalog runs on `AI_PREPUSH_PROFILE=full git push` or `scripts/ai/runner.py`, started by the user.
 
 ## Context sync between machines
 
@@ -1056,7 +1070,7 @@ Defeat naive hardcoded returns by asserting behavior from **at least 2–3 disti
 <!-- END SOURCE docs/ai/rules/no-stubs.md -->
 
 
-<!-- SOURCE docs/ai/rules/node-commands.md SHA256 0b5e61cec76aa3659729c9a3848267b8a33b8338a49f35cf69c688a0a725b8ee -->
+<!-- SOURCE docs/ai/rules/node-commands.md SHA256 f3dbddf1d46f0d9dfb8df46ae32de4af0227d8b0ef69eb52a828daeb61995c68 -->
 
 # Node / development commands
 
@@ -1087,8 +1101,8 @@ npm run preview          # serve the production build locally
   whole Vitest or Playwright suite on their own.
 - The full suite (`npm run test:cov` + `npm run e2e`, or the runner candidate check)
   runs at most twice a day and the user starts it — or explicitly confirms the step
-  that triggers it (in local CI mode `git_lifecycle.py share` pushes, and pre-push
-  runs the runner). The agent gives the exact command and records the result the
+  that triggers it (pre-push runs only the fast check subset, D12; the full runner
+  runs on `AI_PREPUSH_PROFILE=full git push` or `scripts/ai/runner.py`). The agent gives the exact command and records the result the
   user reports; a full run the agent did not see is NOT_VERIFIED.
 - Keep the clone in the WSL filesystem (`~/src/<repo>`, ADR 0030): on a Windows drive
   Vite/Vitest, `node_modules` and `.git` go through the 9P bridge.
@@ -1113,7 +1127,7 @@ npx prettier --check .     # read-only formatting check; fix only task-owned fil
 npm run api:types        # regenerate src/lib/api/schema.d.ts from openapi.yml
 bash scripts/check_types_drift.sh    # types match the committed schema
 bash scripts/check_stubs.sh          # every STUB is logged
-bash scripts/check_file_size.sh      # no src file over 800 lines
+bash scripts/check_file_size.sh      # no src file over 1200 lines
 bash scripts/check_feature_readmes.sh # every feature has a README
 bash scripts/check_contract_sync.sh  # vendored openapi.yml matches the pinned tag
 bash scripts/check_plan_sync.sh       # non-trivial PR has an updated living plan

@@ -190,19 +190,19 @@
     },
     "docs/ai/generated/role-packs/react-developer.md": {
       "ownership": "template",
-      "sha256": "a5fd7bcc9891324d80852139be6cbfcd09630f2889bf83a76c0534bd3fe0436a"
+      "sha256": "dd2a3ccf190ad0ddad1010acec1cb9130dedfc6ddc5450fb17d5932a2997ba87"
     },
     "docs/ai/generated/role-packs/reviewer.md": {
       "ownership": "template",
-      "sha256": "f1130184989b53f7359443ee3e8261de68e0873a6d55b7a58f407599696038ac"
+      "sha256": "392d0fa63cd2f8c3e989b21d11509f49367e01e452989bca48f1c449d7a9d631"
     },
     "docs/ai/generated/role-packs/tester.md": {
       "ownership": "template",
-      "sha256": "1d2dc5895914cac206677dde98a1f9378c6ef5aef2fdb3276514577132bef73f"
+      "sha256": "36af1c0780509c644008d9de2da30cf51c72c098b6d4ae62b630f6cbade702e0"
     },
     "docs/ai/generated/role-packs/ui-architect.md": {
       "ownership": "template",
-      "sha256": "9e6b120280b337b9e431fbfec88997a5451535231c868259f31a2bbb4763bc6e"
+      "sha256": "1143fe83352bf66523c56a33ddcb1de78980850ae42a80c1cc6c536c9eff411a"
     }
   },
   "generator": "family-core",
@@ -210,27 +210,27 @@
   "sources": {
     "AGENTS.md": "dc6fc635ab58a680556916b58a1f6aace0f916bc6195b38e813291e7730d15b6",
     "docs/ai/catalog.json": "1051e4c5a33a01d14516c66c15785bd4087b6ef10f55a6365aa9a185cb145d69",
-    "docs/ai/roles/react-developer.md": "ecc1c9e114cdeb272fc070aaa36f29b3c0dd649a9eb811c4d23cf9f07d7114a8",
-    "docs/ai/roles/reviewer.md": "246dc11d06d17d7c705ff986071bdbedea92d4a9e75efc987d3d8fc28e65a25a",
+    "docs/ai/roles/react-developer.md": "f85a41f192ce4b060f74fecb91e6edc1672b09f8f0c246f6f16c499e0d970a63",
+    "docs/ai/roles/reviewer.md": "3b05f548f23fdc05f97e1f45a4bf6bf89697b1d2d706050e9cc807bfd7be8d13",
     "docs/ai/roles/tester.md": "884d756c8044b39d52af2f7632a959d9e00aaf74add348c326852a230f753892",
     "docs/ai/roles/ui-architect.md": "c5ce20b58aad390403a31d04641afcf4c26299af8790002a816642ab40cde16e",
     "docs/ai/rules/accessibility.md": "dd266eb6d14e6cb4af22a1c7f7c88aeb484b1e551dd6cc89930df9efd55c713a",
     "docs/ai/rules/api-contract.md": "5586f567604e25f80e67726787a979126a514bff24c64fe1cb7f0c7ab9691016",
     "docs/ai/rules/architecture.md": "c3844652f12857304c65c2c8cb9b3057e42d608489b02edce7aa8021caa74e9d",
     "docs/ai/rules/auth.md": "177cb461d0d5261d248090bece84f2f621f43d193bcce86260e8e5949b336a21",
-    "docs/ai/rules/code-style.md": "0ce554099477ed96b7cf16501ab007dc106c2aba59c640208cbbe3e8f10cb09a",
+    "docs/ai/rules/code-style.md": "6b85159b1b8a676977336b639246ce83b1b45c2efe1822770cae9efd2bffabcd",
     "docs/ai/rules/component-contract.md": "2cc84affee32b53ff188de0ea384b84778ff96e6e74cdd5ba101847e5d6b7a65",
     "docs/ai/rules/dependencies-and-supply-chain.md": "fc96fddac73c5a0bd5e4d76d82a1e412fc743630afbf49e55522f7cba29095e5",
     "docs/ai/rules/design-reference.md": "9d53f473f55aa023040a9d6b52221ac4496f1bf45f5352e0bc566e124c840b00",
     "docs/ai/rules/environment.md": "b61a146d1730c2d54fa0b64261c7b9e781d020175b81f08c477dfa531b78cc7c",
     "docs/ai/rules/feature-readme.md": "054866b3a88c45afc540b19ee73667f851fa46c4f2a73e6743c23513109d69c9",
     "docs/ai/rules/forms-and-validation.md": "5d82c3c9847f3840e5897969babe7d9f51dc8b364669c98dae8942090938fb7d",
-    "docs/ai/rules/git-operations.md": "3b026479ed126280620b106ff0db8ae6eada4839082e730a008e98bbe7c2443f",
+    "docs/ai/rules/git-operations.md": "2693c92f690183a5098e14cc7fea6c721efdd69c8bf9d7b2aadfa29ca9b17af1",
     "docs/ai/rules/i18n-and-formatting.md": "25d70fc85ac2931f86995dac437eedd2544c4f13c627c52a48803a9a41b0ecf1",
     "docs/ai/rules/living-plan.md": "46b02b068cafb42ae88ea9ee48f79389901b616e43b87dd23b2e2f9d7e42d922",
     "docs/ai/rules/mcp-stack.md": "dae2d781bfa8b8396d246f66df63a3b2a59b93eb5d0014767ffdbb1e42c3af2a",
     "docs/ai/rules/no-stubs.md": "3341cb09601dbeb83e8534055aabf38b2d6547d2cbc03caeff90a6acb56d4d9d",
-    "docs/ai/rules/node-commands.md": "0b5e61cec76aa3659729c9a3848267b8a33b8338a49f35cf69c688a0a725b8ee",
+    "docs/ai/rules/node-commands.md": "f3dbddf1d46f0d9dfb8df46ae32de4af0227d8b0ef69eb52a828daeb61995c68",
     "docs/ai/rules/observability-and-errors.md": "e6049a3006f569fc525a4e593cd8755d8e57b6d04f2aa041346a1d9251b84e0d",
     "docs/ai/rules/performance-budgets.md": "30236a6d55fcfb4020ab2f4291e2f8bbfadc758ceff0ae931c396b63069ae5e1",
     "docs/ai/rules/preflight.md": "d6edca439cc631e0c2be17926bf613202c07706428af97c247822e9c4a9a23d5",
@@ -247,6 +247,6 @@
     "docs/ai/workflows/orchestrate.md": "4a6ec1c5fc4617a214e540f4341d4ab7500881708d0afb24d18aaf3a4de30cc0",
     "docs/ai/workflows/update-from-template.md": "1dbb91b83110d52bb9d8f94dbb72a80271565c58ca644c35b929ad74ea51bebe",
     "docs/ai/workflows/verify.md": "809eb31ca74673c0c3e0f57407acadfcbd7d6f1c0fffacf5ee715474cc623aa1",
-    "docs/ai/workflows/wrap-up.md": "d575cf4875a1e9a62b4b4f21f90958329bd09ed6a58cc3a621cf83b3117c0d6d"
+    "docs/ai/workflows/wrap-up.md": "b68952a6e4190380692489c3dd5502435720606a2a23b7d4cfd7a5bd8154d38f"
   }
 }

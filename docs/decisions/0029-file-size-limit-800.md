@@ -1,6 +1,6 @@
 # 0029. File-size limit: 800 lines for src/ (supersedes 0013)
 
-Status: accepted · 2026-06-25 · supersedes [0013](0013-file-size-limit-400.md)
+Status: superseded by [0031](0031-file-size-limit-1200.md) · 2026-06-25 · supersedes [0013](0013-file-size-limit-400.md)
 
 ## Context
 
