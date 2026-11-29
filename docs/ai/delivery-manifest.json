@@ -434,7 +434,7 @@
     },
     "docs/ai/core-source.json": {
       "ownership": "template",
-      "sha256": "85158c7e14aa91fc930461a17b28f1f721d5f4f58410ad90e159bbb86402c3fe"
+      "sha256": "7f7a1a6e5b564a0ebcd59eeb5cce3540d541f5a08c3fde60f297c240659d87fb"
     },
     "docs/ai/decisions/0001-portable-family-core.md": {
       "ownership": "template",
@@ -794,7 +794,7 @@
     },
     "scripts/ai/test_family_delivery.py": {
       "ownership": "template",
-      "sha256": "0c0ddc84cf6f9860fbc03c8cec163ee6126de443e4dac6af354f4b5f2f9bed6a"
+      "sha256": "eec29bf429677204deed4cb6d30b990586a48902d4e0ab462562c0b7c074513a"
     },
     "scripts/ai/test_git_hooks.py": {
       "ownership": "template",
