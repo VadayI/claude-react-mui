@@ -434,7 +434,7 @@
     },
     "docs/ai/core-source.json": {
       "ownership": "template",
-      "sha256": "8cf02769d67d4c5fcf4c9a42f87f2c096e1bd51c49d990631cfb86a28dbc2e88"
+      "sha256": "8779ad85dd4a2b7529a7ca6ab6b11d2e4b15293d3dc9adf11b340b517460cb2a"
     },
     "docs/ai/decisions/0001-portable-family-core.md": {
       "ownership": "template",
@@ -470,7 +470,7 @@
     },
     "docs/ai/git-lifecycle.md": {
       "ownership": "template",
-      "sha256": "66f480dccdac20a8fba66e61fca1cbb70eea80ce88c86fe4a3f41afbe636d197"
+      "sha256": "ea8dd28633f66948f11c9f98c643a69b9325783cdf7a808c32e7e8b8c4361688"
     },
     "docs/ai/hooks.md": {
       "ownership": "template",
@@ -726,7 +726,7 @@
     },
     "scripts/ai/git_release.py": {
       "ownership": "template",
-      "sha256": "38422af6047ad4d04b9bfad701e987ecf426bcadcb3eb90fa4889e379856b12e"
+      "sha256": "b4d1df8e473d8d7190b7853aba67f688843b5939041501f4341b3eb77ac97132"
     },
     "scripts/ai/hook_check.py": {
       "ownership": "template",
@@ -802,7 +802,7 @@
     },
     "scripts/ai/test_family_delivery.py": {
       "ownership": "template",
-      "sha256": "f79d7d6f030a6eaaa8f6b59c1aa453f1b9016ff97fc098864b3fc395e1a8b00e"
+      "sha256": "227a2573efbc1aff794b16f7409ef0acdf00a401fb19951014bf7f6771f7cc4f"
     },
     "scripts/ai/test_git_hooks.py": {
       "ownership": "template",
