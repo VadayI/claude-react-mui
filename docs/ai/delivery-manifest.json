@@ -878,7 +878,7 @@
     },
     "scripts/check_types_drift.sh": {
       "ownership": "template",
-      "sha256": "c0b2667c2daaca3dc21a88b3111f1acd1dfaa6bb9d3ca4bc72fa3517e6207837"
+      "sha256": "6e50bfb812c444d015fc95b91e223c17c61a1aa832804f0f8238dd66b4a952cf"
     },
     "scripts/claude.ps1": {
       "ownership": "template",
@@ -1144,7 +1144,7 @@
     },
     "templates/scripts/check_types_drift.sh": {
       "ownership": "template",
-      "sha256": "d23e150105abffcc6aad4a1489c12be90df439c3a7c76bcfeb4a4c75cc3315f5"
+      "sha256": "fb11b2a0969d565dc5af1a707a0ffc7694d6dac7e7882fbd9e2a1058f1bc3305"
     },
     "templates/todo.md": {
       "ownership": "template",
