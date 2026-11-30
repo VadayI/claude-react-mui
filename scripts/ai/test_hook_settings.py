@@ -103,5 +103,23 @@ class CommittedHookExecutionTests(unittest.TestCase):
         self.assertEqual("allow", self.run_hook(gate, {"prompt": "ok"}))
 
 
+class SandboxSettingsTests(unittest.TestCase):
+    """P08c (D20): the sandbox is on softly; Docker runs outside it; prompts stay."""
+
+    def test_sandbox_is_enabled_softly(self):
+        sandbox = SETTINGS["sandbox"]
+        self.assertIs(sandbox["enabled"], True)
+        self.assertNotIn("failIfUnavailable", sandbox, "native Windows has no sandbox; it must still start")
+        self.assertIs(sandbox["autoAllowBashIfSandboxed"], False, "permission prompts stay as before")
+        self.assertIn("docker *", sandbox["excludedCommands"])
+        self.assertIn("registry.npmjs.org", sandbox["network"]["allowedDomains"])
+
+    def test_no_gate_script_writes_a_fixed_tmp_path(self):
+        """The sandbox allows writes only to the project and $TMPDIR (pilot finding)."""
+        for path in sorted((ROOT / "scripts").glob("*.sh")) + sorted((ROOT / "templates/scripts").glob("*.sh")):
+            text = path.read_text(encoding="utf-8")
+            self.assertIsNone(re.search(r'=\s*"?/tmp/', text), f"{path.relative_to(ROOT)} writes to a fixed /tmp path")
+
+
 if __name__ == "__main__":
     unittest.main()

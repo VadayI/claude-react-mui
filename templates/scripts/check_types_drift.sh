@@ -20,7 +20,9 @@ set -uo pipefail
 
 SCHEMA_FILE="src/lib/api/openapi.yml"
 GENERATED_FILE="src/lib/api/schema.d.ts"
-TMP_FILE="/tmp/schema.gen.d.ts"
+# mktemp respects $TMPDIR: the Claude Code sandbox allows writes only there (P08c pilot, D20).
+TMP_FILE="$(mktemp "${TMPDIR:-/tmp}/schema.gen.XXXXXX.d.ts")" || { echo "[check_types_drift] FAIL — cannot create a temp file."; exit 1; }
+trap 'rm -f "$TMP_FILE"' EXIT
 
 # ---------------------------------------------------------------------------
 # Skip: schema not wired yet
@@ -53,9 +55,10 @@ fi
 # ---------------------------------------------------------------------------
 # Regenerate types to a temp file
 # ---------------------------------------------------------------------------
-if ! npx --yes openapi-typescript "$SCHEMA_FILE" -o "$TMP_FILE" --quiet 2>/dev/null; then
-  echo "[check_types_drift] FAIL — openapi-typescript could not parse $SCHEMA_FILE."
-  echo "  Verify the schema is valid OpenAPI 3.x YAML."
+if ! GEN_ERR="$(npx --yes openapi-typescript "$SCHEMA_FILE" -o "$TMP_FILE" --quiet 2>&1 >/dev/null)"; then
+  echo "[check_types_drift] FAIL — openapi-typescript could not generate types from $SCHEMA_FILE."
+  echo "  Verify the schema is valid OpenAPI 3.x YAML. Generator output:"
+  printf '%s\n' "$GEN_ERR" | sed 's/^/    /'
   exit 1
 fi
 

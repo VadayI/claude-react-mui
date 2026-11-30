@@ -71,9 +71,14 @@ class FamilyDeliveryTests(unittest.TestCase):
         report = json.loads(detector.stdout)
         self.assertEqual(report["repository"]["status"], "NOT_VERIFIED")
         receipt = json.loads((self.target / "docs/ai/core-source.json").read_text(encoding="utf-8"))
-        self.assertEqual(receipt["source_commit"], "6af2f5a1b251c0f16b45063a3999681dee430135")
-        self.assertEqual(receipt["pin_status"], "integrated")
-        self.assertEqual(receipt["observed_upstream_main"], receipt["source_commit"])
+        # Pin dostarczony do projektu = pin repozytorium (development w trakcie etapu, integrated po repin).
+        pinned = json.loads((ROOT / "docs/ai/core-source.json").read_text(encoding="utf-8"))
+        self.assertRegex(receipt["source_commit"], r"^[0-9a-f]{40}$")
+        self.assertEqual(receipt["source_commit"], pinned["source_commit"])
+        self.assertEqual(receipt["pin_status"], pinned["pin_status"])
+        self.assertIn(receipt["pin_status"], ("development", "integrated"))
+        if receipt["pin_status"] == "integrated":
+            self.assertEqual(receipt["observed_upstream_main"], receipt["source_commit"])
         for name in ("scripts/ai/launch.ps1", "scripts/ai/launch.sh", "templates/ai/schemas/catalog.schema.json",
                      "scripts/ai/detector.py", "scripts/ai/runner.py", "docs/ai/runner.md",
                      "templates/ai/schemas/check-catalog.schema.json",

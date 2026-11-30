@@ -84,7 +84,7 @@ def main() -> int:
             manifest["files"][path]["legacy_sha256"] = legacy[path]
     manifest["files"]["Makefile"] = {"source": "templates/Makefile", "ownership": "mixed",
                                      "sha256": hashlib.sha256(read_source(root, "templates/Makefile").encode("utf-8")).hexdigest()}
-    for path in ("AGENTS.md", ".claude/settings.json", ".codex/config.toml", ".mcp.json", ".gitignore", ".gitattributes"):
+    for path in ("AGENTS.md", ".claude/settings.json", ".codex/config.toml", ".codex/hooks.json", ".mcp.json", ".gitignore", ".gitattributes"):
         manifest["files"][path]["ownership"] = "mixed"
     generated["docs/ai/delivery-manifest.json"] = json.dumps(manifest, indent=2, sort_keys=True) + "\n"
     drift = []

@@ -620,7 +620,7 @@ The translation mandate and the fidelity level bind **every design-touching agen
 <!-- END SOURCE docs/ai/rules/design-reference.md -->
 
 
-<!-- SOURCE docs/ai/rules/environment.md SHA256 b61a146d1730c2d54fa0b64261c7b9e781d020175b81f08c477dfa531b78cc7c -->
+<!-- SOURCE docs/ai/rules/environment.md SHA256 386d5c2c0a1619df07c6a528c72495acf74ea2e3f1deb29cfbd923fd4f394d9f -->
 
 # Environment specification
 
@@ -650,6 +650,32 @@ Existing user authorization applies to separately requested remediation.
   Native Windows (NTFS, no 9P) is a separate supported runner (ADR 0028).
 - Record Git, gh, selected agent CLI, shell and runtime versions. Claude is not
   required for Codex operation, nor Codex for Claude operation.
+- Codex hooks (D19, `docs/ai/hooks.md`): `.codex/hooks.json` runs the same policy
+  scripts as the Claude hooks, but only in a trusted project and only after the user
+  reviewed it with `/hooks` (trust follows the hook hash; a template update that
+  changes the file needs a new review). `python scripts/ai/hook_check.py codex`
+  checks the file. On native Windows Codex runs hooks through PowerShell.
+- **Deny rules are UX protection, not a security boundary.** `permissions.deny`
+  (`Read(/**/.env)` …) stops Claude's built-in file tools only; a shell command
+  (`node -e "require('fs').readFileSync('.env')"`) is outside them, and Codex does
+  not read them at all. Never describe a secret as protected because a deny rule
+  exists. The boundary is the OS sandbox: the Claude Code Bash/PowerShell sandbox on
+  Linux/WSL2 (needs `bubblewrap` and `socat`; without them commands run unsandboxed
+  unless `sandbox.failIfUnavailable` is set; Docker does not run inside it; no
+  sandbox on native Windows) and Codex `--sandbox` (`scripts/ai/launch.py`).
+- **The template enables the Claude Code sandbox softly (D20, P08c pilot).**
+  `.claude/settings.json` sets `sandbox.enabled: true` without `failIfUnavailable`:
+  on Linux/WSL2 with `bubblewrap` and `socat` shell commands run isolated (shell reads
+  of `.env` fail with `EACCES`); without them, and on native Windows, they run
+  unsandboxed and `/doctor` reports it. `autoAllowBashIfSandboxed: false` keeps the
+  usual permission prompts. `docker` runs outside the sandbox through
+  `excludedCommands`, which match the command text: a wrapped call (`cd … &&`, a
+  redirect, `$(...)`, a chained command) stays sandboxed and Docker then fails. The
+  sandbox lets commands write only to the project and `$TMPDIR`; scripts use
+  `mktemp`/`${TMPDIR:-/tmp}`, never a fixed `/tmp/...` path. Network: npm registry and
+  GitHub are allowed; other hosts prompt. Pilot measurements: vitest 8.7 → 16.4 s,
+  build 3.6 → 7.6 s, typecheck 3.3 → 4.4 s, `make gates` 5.6 → 5.0 s. A project can
+  turn it off in `.claude/settings.local.json` (`"sandbox": {"enabled": false}`).
 - Playwright browser availability is needed for E2E. Installation is a separate
   authorized setup action, not a read-only capability check.
 - Docker is optional for local Vite development; required checks that depend on

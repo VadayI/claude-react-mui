@@ -1,14 +1,30 @@
-// Claude PreToolUse early feedback for the vendored contract artifact.
+// PreToolUse early feedback for the vendored contract artifact (Claude Code and Codex CLI).
 // Arbitrary shell writes bypass this parser; Git and CI drift gates remain required.
+// Claude: exit 2 with the reason on stderr. Codex (`--runtime codex`): JSON decision on
+// stdout and exit 0 — PowerShell on Windows reports exit 2 as 1, which Codex lets through
+// (D19, docs/ai/hooks.md).
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+
+const runtime = process.argv.includes('--runtime') ? process.argv[process.argv.indexOf('--runtime') + 1] : 'claude';
+let eventName = 'PreToolUse';
 
 const protectedSuffix = 'src/lib/api/openapi.yml';
 const pathKeys = new Set(['file_path', 'notebook_path', 'path', 'old_path', 'new_path', 'source_path', 'destination_path']);
 const patchKeys = new Set(['patch', 'diff', 'patch_text']);
 
 function fail(reason) {
-  process.stderr.write(`[protected-edits] ${reason}\n`);
+  const text = `[protected-edits] ${reason}`;
+  if (runtime === 'codex') {
+    // Codex: decyzja w JSON (tylko ASCII), kod 0; pola continue/stopReason są tu zabronione.
+    const decision = eventName === 'PreToolUse'
+      ? { hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'deny', permissionDecisionReason: text } }
+      : { decision: 'block', reason: text };
+    process.stdout.write(`${JSON.stringify(decision).replace(/[\u007f-\uffff]/g, c => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`)}\n`);
+    process.exitCode = 0;
+    return;
+  }
+  process.stderr.write(`${text}\n`);
   process.exitCode = 2;
 }
 
@@ -59,6 +75,7 @@ function collectPaths(value, paths) {
 try {
   const payload = JSON.parse(readFileSync(0, 'utf8'));
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) throw new Error('invalid payload object');
+  if (typeof payload.hook_event_name === 'string' && payload.hook_event_name) eventName = payload.hook_event_name;
   const name = payload.tool_name;
   const input = payload.tool_input;
   if (typeof name !== 'string' || !input || typeof input !== 'object' || Array.isArray(input)) {
@@ -69,6 +86,11 @@ try {
   if (editTools.has(name)) {
     collectPaths(input, paths);
     if (paths.length === 0) throw new Error('edit payload has no recognized file path');
+  } else if (name === 'apply_patch') {
+    // Codex: osobne narzędzie apply_patch, patch w tool_input.command (D19).
+    if (typeof input.command !== 'string') throw new Error('apply_patch payload has no patch');
+    paths = patchPaths(input.command);
+    if (paths.length === 0) throw new Error('apply_patch command has no recognized file path');
   } else if (name === 'Bash' || name === 'PowerShell') {
     // PowerShell jak Bash: rozpoznawany jest tylko apply_patch; dowolne zapisy z powłoki pokrywają deny i sandbox.
     const command = input.command;
@@ -82,5 +104,5 @@ try {
   const cwd = (typeof payload.cwd === 'string' && payload.cwd ? payload.cwd : process.cwd()).replaceAll('\\', '/');
   if (paths.some((item) => isProtected(item, cwd))) fail('BLOCKED direct edit of src/lib/api/openapi.yml; use npm run api:pull.');
 } catch (error) {
-  fail(`Cannot verify Claude edit payload: ${error.message}`);
+  fail(`Cannot verify edit payload: ${error.message}`);
 }

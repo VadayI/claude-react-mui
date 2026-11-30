@@ -35,6 +35,21 @@ by a hook is recovered as described in `docs/ai/hooks.md` (on native Windows: Gi
 and `AI_PYTHON`). Project `permissions.allow` rules apply only after the folder trust
 dialog was accepted; deny rules apply regardless.
 
+Codex hooks (D19): `python scripts/ai/hook_check.py codex`; a finding → ❌ with its
+location. When the user works with Codex, ask them to run `/hooks` in a Codex session
+in the project root and confirm that `PreToolUse` and `UserPromptSubmit` show
+**Active**: Codex loads `.codex/` only in a trusted project, skips unreviewed hooks
+silently, and trust follows the hook hash (a template update that changed
+`.codex/hooks.json` needs a new review). Report "not confirmed" rather than assuming. In Codex, start an allowed `/mnt/*` session as `ALLOW_MNT_SESSION=1 codex --no-daemon` (hooks run in Codex's background server and see its environment), and do not run Codex in a linked Git worktree (it loads no project hooks there; use a regular clone) — `docs/ai/hooks.md`.
+
+Sandbox (D20): the template enables the Claude Code sandbox softly
+(`sandbox.enabled: true`, no `failIfUnavailable`). On Linux/WSL2 run `command -v bwrap`
+and `command -v socat`: both present → ✅ sandbox active; one missing → ⚠️ shell
+commands run **unsandboxed** (remedy `sudo apt-get install -y bubblewrap socat`, then
+restart Claude Code). Native Windows → ℹ️ no Claude Code sandbox. A local opt-out in
+`.claude/settings.local.json` → ℹ️ report it. Deny rules are UX protection, not a
+security boundary (docs/ai/rules/environment.md).
+
 Inspect package/lock presence, types/gates, browser prerequisites, docs and selected
 contract source. Inspect GitHub authentication/repo/rules only through available
 authenticated tooling; never print credential values. Missing gh/remote means
