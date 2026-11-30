@@ -631,7 +631,8 @@
     "wrap-up": "docs/ai/workflows/wrap-up.md",
     "orchestrate": "docs/ai/workflows/orchestrate.md",
     "bootstrap": "docs/ai/workflows/bootstrap.md",
-    "update-from-template": "docs/ai/workflows/update-from-template.md"
+    "update-from-template": "docs/ai/workflows/update-from-template.md",
+    "handoff": "docs/ai/workflows/handoff.md"
   },
   "legacy_inventory": {
     "agents": 22,

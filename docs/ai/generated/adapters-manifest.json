@@ -8,6 +8,10 @@
       "ownership": "template",
       "sha256": "e900a83dc20b53e49a0422f775a58ef8a11fd129032c3da50ccd6f455ca5557b"
     },
+    ".agents/skills/handoff/SKILL.md": {
+      "ownership": "template",
+      "sha256": "3152901a1f1002317b5c92fe758c874d2f69fbd7778e3297f46442c18b296e3c"
+    },
     ".agents/skills/update-from-template/SKILL.md": {
       "ownership": "template",
       "sha256": "592f3a60f20f64a02a80828473dd6b66e560ffe663d73d98e411daf5eb9e8176"
@@ -43,6 +47,10 @@
     ".claude/commands/doctor.md": {
       "ownership": "template",
       "sha256": "6b88cf93431d749deec3de086a828e498a8c764b1443a0391c81a185989a864c"
+    },
+    ".claude/commands/handoff.md": {
+      "ownership": "template",
+      "sha256": "ae674cf2148e55a805f736fac8d1658bc6d07b8620ec309752448ffebdae2988"
     },
     ".claude/commands/update-from-template.md": {
       "ownership": "template",
@@ -174,7 +182,7 @@
     },
     ".codex/agents/reviewer.toml": {
       "ownership": "template",
-      "sha256": "79a20dff30c780abd6b5f9b1dca6848f2361fcc7cbabec4452a62bf173406e82"
+      "sha256": "0a5faaef3a00381d189356f16c64ae176a479e9a8e1c9b5b690fb6e75bd7fe72"
     },
     ".codex/agents/tester.toml": {
       "ownership": "template",
@@ -190,26 +198,26 @@
     },
     "docs/ai/generated/role-packs/react-developer.md": {
       "ownership": "template",
-      "sha256": "dd2a3ccf190ad0ddad1010acec1cb9130dedfc6ddc5450fb17d5932a2997ba87"
+      "sha256": "4386971d8f9df241094cdcd9f35acce61b829ae17aef02f77e30cf4339b710a9"
     },
     "docs/ai/generated/role-packs/reviewer.md": {
       "ownership": "template",
-      "sha256": "392d0fa63cd2f8c3e989b21d11509f49367e01e452989bca48f1c449d7a9d631"
+      "sha256": "e55a576a18e7d9e48b6f8cd15b87f6df9e31c282ccc95f770f1a36628a478a8d"
     },
     "docs/ai/generated/role-packs/tester.md": {
       "ownership": "template",
-      "sha256": "36af1c0780509c644008d9de2da30cf51c72c098b6d4ae62b630f6cbade702e0"
+      "sha256": "71f091bd42f5c19c2e697e07c765a8316286dd6d3136a72bed2525699ba090b2"
     },
     "docs/ai/generated/role-packs/ui-architect.md": {
       "ownership": "template",
-      "sha256": "1143fe83352bf66523c56a33ddcb1de78980850ae42a80c1cc6c536c9eff411a"
+      "sha256": "fba7cd27f740b2944404b2e03cecacf6bfef326c4298c3347eaf2776b0d1cb3e"
     }
   },
   "generator": "family-core",
   "schema_version": 1,
   "sources": {
     "AGENTS.md": "dc6fc635ab58a680556916b58a1f6aace0f916bc6195b38e813291e7730d15b6",
-    "docs/ai/catalog.json": "1051e4c5a33a01d14516c66c15785bd4087b6ef10f55a6365aa9a185cb145d69",
+    "docs/ai/catalog.json": "4ac139ba690ba21ecc2a2d5209eda25056775e418d3b3b35678cb1812ef71979",
     "docs/ai/roles/react-developer.md": "f85a41f192ce4b060f74fecb91e6edc1672b09f8f0c246f6f16c499e0d970a63",
     "docs/ai/roles/reviewer.md": "3b05f548f23fdc05f97e1f45a4bf6bf89697b1d2d706050e9cc807bfd7be8d13",
     "docs/ai/roles/tester.md": "884d756c8044b39d52af2f7632a959d9e00aaf74add348c326852a230f753892",
@@ -222,7 +230,7 @@
     "docs/ai/rules/component-contract.md": "2cc84affee32b53ff188de0ea384b84778ff96e6e74cdd5ba101847e5d6b7a65",
     "docs/ai/rules/dependencies-and-supply-chain.md": "fc96fddac73c5a0bd5e4d76d82a1e412fc743630afbf49e55522f7cba29095e5",
     "docs/ai/rules/design-reference.md": "9d53f473f55aa023040a9d6b52221ac4496f1bf45f5352e0bc566e124c840b00",
-    "docs/ai/rules/environment.md": "b61a146d1730c2d54fa0b64261c7b9e781d020175b81f08c477dfa531b78cc7c",
+    "docs/ai/rules/environment.md": "496ec88e8cee767e50fb4d0bcd3357ec4f839ac50a5a0f7d765cf9c3b367a3b9",
     "docs/ai/rules/feature-readme.md": "054866b3a88c45afc540b19ee73667f851fa46c4f2a73e6743c23513109d69c9",
     "docs/ai/rules/forms-and-validation.md": "5d82c3c9847f3840e5897969babe7d9f51dc8b364669c98dae8942090938fb7d",
     "docs/ai/rules/git-operations.md": "2693c92f690183a5098e14cc7fea6c721efdd69c8bf9d7b2aadfa29ca9b17af1",
@@ -242,8 +250,9 @@
     "docs/ai/rules/user-guides.md": "594824c8516c77b1a94f46fa7bfac225405e24e9c8f892bc28e91e3d54a6fc6f",
     "docs/ai/rules/verification.md": "dc890a63a7cb9619cb6ac18eeb1ce3eeccd0415f6e39103dd1685fb49164a345",
     "docs/ai/rules/workflow.md": "6d632cc86edc678b42469d6a215a1b94e23c8406e5138c21cc17bc9b023ba0df",
-    "docs/ai/workflows/bootstrap.md": "e90590ab61a14894d51b785f8c6830087c40149a63f7250e60e487c440d6f298",
-    "docs/ai/workflows/doctor.md": "9df1ab8606a9605f9899a7ea7fa3bc56ace84a34b43bedf94d24cb7bee6ba33d",
+    "docs/ai/workflows/bootstrap.md": "c97ad359b18ee9e71a5624c889e55aa5ee58193b3bd44c8dd53ba2e6a564dde2",
+    "docs/ai/workflows/doctor.md": "89ed484fd2aea9d2201360fcbfa971c42413a878d1ddbfa7671780777f3f71cd",
+    "docs/ai/workflows/handoff.md": "32f3a5e7809fcc42582b23ba2bb18b718067348a5dd11453247df8ef6b067c6b",
     "docs/ai/workflows/orchestrate.md": "4a6ec1c5fc4617a214e540f4341d4ab7500881708d0afb24d18aaf3a4de30cc0",
     "docs/ai/workflows/update-from-template.md": "1dbb91b83110d52bb9d8f94dbb72a80271565c58ca644c35b929ad74ea51bebe",
     "docs/ai/workflows/verify.md": "809eb31ca74673c0c3e0f57407acadfcbd7d6f1c0fffacf5ee715474cc623aa1",

@@ -35,6 +35,19 @@ by a hook is recovered as described in `docs/ai/hooks.md` (on native Windows: Gi
 and `AI_PYTHON`). Project `permissions.allow` rules apply only after the folder trust
 dialog was accepted; deny rules apply regardless.
 
+Codex hooks (D19): `python scripts/ai/hook_check.py codex`; a finding → ❌ with its
+location. When the user works with Codex, ask them to run `/hooks` in a Codex session
+in the project root and confirm that `PreToolUse` and `UserPromptSubmit` show
+**Active**: Codex loads `.codex/` only in a trusted project, skips unreviewed hooks
+silently, and trust follows the hook hash (a template update that changed
+`.codex/hooks.json` needs a new review). Report "not confirmed" rather than assuming.
+
+Sandbox dependencies (D20): on Linux/WSL2 run `command -v bwrap` and `command -v socat`
+and report each; missing ones mean the Claude Code sandbox cannot start (commands then
+run unsandboxed unless `sandbox.failIfUnavailable` is set). Native Windows → "no Claude
+Code sandbox". Deny rules are UX protection, not a security boundary
+(docs/ai/rules/environment.md).
+
 Inspect package/lock presence, types/gates, browser prerequisites, docs and selected
 contract source. Inspect GitHub authentication/repo/rules only through available
 authenticated tooling; never print credential values. Missing gh/remote means

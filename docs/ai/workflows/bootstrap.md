@@ -269,6 +269,12 @@ No branch-protection writes are part of this P04 scaffold step.
 
 ### Step 12: Report
 
+If the user works with Codex, ask them to start `codex` in the project root, accept
+the project trust prompt and review/trust the project hooks with `/hooks`
+(`PreToolUse` and `UserPromptSubmit` must show **Active**; unreviewed hooks are skipped
+silently); `python scripts/ai/hook_check.py codex` must pass. Report whether the user
+confirmed it; never mark it done yourself.
+
 Summarize what was created, including the chosen contract variant (A / B / C) and any manual steps remaining. For Variant A with `{TODO}` placeholders: fill `CONTRACT_REPO` and `CONTRACT_VERSION` in `.env`, then run `npm run api:pull && npm run api:types`. For Variant B / C, note the manual schema-pull command and the CI gate advisory. Recommend: `/synthesize-brief` (if a brief doc exists in `docs/`) → `/preflight` → first feature via the pipeline.
 
 ## Mode B — Resume / existing-incomplete
@@ -285,4 +291,4 @@ Summarize what was created, including the chosen contract variant (A / B / C) an
 - Never run `npm run dev` or start a dev server — write files only.
 - Never invent endpoints or components beyond the minimal scaffold.
 
-<!-- last reviewed: 2026-09-20 -->
+<!-- last reviewed: 2026-11-30 -->
