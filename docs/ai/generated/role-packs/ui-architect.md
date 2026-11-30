@@ -605,7 +605,7 @@ The translation mandate and the fidelity level bind **every design-touching agen
 <!-- END SOURCE docs/ai/rules/design-reference.md -->
 
 
-<!-- SOURCE docs/ai/rules/environment.md SHA256 496ec88e8cee767e50fb4d0bcd3357ec4f839ac50a5a0f7d765cf9c3b367a3b9 -->
+<!-- SOURCE docs/ai/rules/environment.md SHA256 386d5c2c0a1619df07c6a528c72495acf74ea2e3f1deb29cfbd923fd4f394d9f -->
 
 # Environment specification
 
@@ -647,9 +647,20 @@ Existing user authorization applies to separately requested remediation.
   exists. The boundary is the OS sandbox: the Claude Code Bash/PowerShell sandbox on
   Linux/WSL2 (needs `bubblewrap` and `socat`; without them commands run unsandboxed
   unless `sandbox.failIfUnavailable` is set; Docker does not run inside it; no
-  sandbox on native Windows) and Codex `--sandbox` (`scripts/ai/launch.py`). The
-  template does not enable the Claude Code sandbox by default; the P08c pilot on a
-  derived React project decides (D20).
+  sandbox on native Windows) and Codex `--sandbox` (`scripts/ai/launch.py`).
+- **The template enables the Claude Code sandbox softly (D20, P08c pilot).**
+  `.claude/settings.json` sets `sandbox.enabled: true` without `failIfUnavailable`:
+  on Linux/WSL2 with `bubblewrap` and `socat` shell commands run isolated (shell reads
+  of `.env` fail with `EACCES`); without them, and on native Windows, they run
+  unsandboxed and `/doctor` reports it. `autoAllowBashIfSandboxed: false` keeps the
+  usual permission prompts. `docker` runs outside the sandbox through
+  `excludedCommands`, which match the command text: a wrapped call (`cd … &&`, a
+  redirect, `$(...)`, a chained command) stays sandboxed and Docker then fails. The
+  sandbox lets commands write only to the project and `$TMPDIR`; scripts use
+  `mktemp`/`${TMPDIR:-/tmp}`, never a fixed `/tmp/...` path. Network: npm registry and
+  GitHub are allowed; other hosts prompt. Pilot measurements: vitest 8.7 → 16.4 s,
+  build 3.6 → 7.6 s, typecheck 3.3 → 4.4 s, `make gates` 5.6 → 5.0 s. A project can
+  turn it off in `.claude/settings.local.json` (`"sandbox": {"enabled": false}`).
 - Playwright browser availability is needed for E2E. Installation is a separate
   authorized setup action, not a read-only capability check.
 - Docker is optional for local Vite development; required checks that depend on

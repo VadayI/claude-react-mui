@@ -313,7 +313,7 @@
     },
     ".claude/settings.json": {
       "ownership": "mixed",
-      "sha256": "647a1d091dee1f05610005b64362d3dd7608382ccdbb6d7224ad257d0d32d1cf"
+      "sha256": "39f1399a5a904c5822c845f0d39c59dbeb8c8d7fab712218bf7b6c859f10bdc8"
     },
     ".claude/skills/accessibility-reviewer/SKILL.md": {
       "ownership": "template",
@@ -458,23 +458,23 @@
     },
     "docs/ai/generated/adapters-manifest.json": {
       "ownership": "template",
-      "sha256": "1f51c452d13dfc7eb96a2119a1b9f9cbcc16cda46cd400d49e2404d9508b9575"
+      "sha256": "6734a2b215a5f06d05065dd1ab10561701550896a6b2bf07f307e8f4b1349e2c"
     },
     "docs/ai/generated/role-packs/react-developer.md": {
       "ownership": "template",
-      "sha256": "4386971d8f9df241094cdcd9f35acce61b829ae17aef02f77e30cf4339b710a9"
+      "sha256": "3fd76370480be853476707888795ced6a6d2f911c1ba5f546b8bc09cba60d7f2"
     },
     "docs/ai/generated/role-packs/reviewer.md": {
       "ownership": "template",
-      "sha256": "e55a576a18e7d9e48b6f8cd15b87f6df9e31c282ccc95f770f1a36628a478a8d"
+      "sha256": "400ba7935df34b74c338570bef96215baf4c835579922fc3df72dd90d4ae784f"
     },
     "docs/ai/generated/role-packs/tester.md": {
       "ownership": "template",
-      "sha256": "71f091bd42f5c19c2e697e07c765a8316286dd6d3136a72bed2525699ba090b2"
+      "sha256": "3eb3f317a6f996aa025525e791079731548fd53a8cc57ac055072eec559b1eac"
     },
     "docs/ai/generated/role-packs/ui-architect.md": {
       "ownership": "template",
-      "sha256": "fba7cd27f740b2944404b2e03cecacf6bfef326c4298c3347eaf2776b0d1cb3e"
+      "sha256": "ff62f7e160f419b30bab7253967e1401522b289135263c99403e13f7a07bc241"
     },
     "docs/ai/git-lifecycle.md": {
       "ownership": "template",
@@ -570,7 +570,7 @@
     },
     "docs/ai/rules/environment.md": {
       "ownership": "template",
-      "sha256": "496ec88e8cee767e50fb4d0bcd3357ec4f839ac50a5a0f7d765cf9c3b367a3b9"
+      "sha256": "386d5c2c0a1619df07c6a528c72495acf74ea2e3f1deb29cfbd923fd4f394d9f"
     },
     "docs/ai/rules/feature-readme.md": {
       "ownership": "template",
@@ -670,7 +670,7 @@
     },
     "docs/ai/workflows/doctor.md": {
       "ownership": "template",
-      "sha256": "016d85b26685d8ccc647e7ee3f65d7cfb0533cb06d5a10cfa1c699df5ea9512f"
+      "sha256": "b2749ca2da0c33af60cb316705cc50015a1760a4affbac52878fcfde32ee4766"
     },
     "docs/ai/workflows/handoff.md": {
       "ownership": "template",

@@ -76,6 +76,14 @@
       "Read(/**/secrets/**)"
     ]
   },
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": false,
+    "excludedCommands": ["docker *", "docker compose *"],
+    "network": {
+      "allowedDomains": ["registry.npmjs.org", "*.npmjs.org", "github.com", "*.github.com", "*.githubusercontent.com"]
+    }
+  },
   "env": {
     "VITE_API_BASE_URL": "http://localhost:8000",
     "CLAUDE_CODE_DISABLE_1M_CONTEXT": "1"

@@ -42,11 +42,13 @@ in the project root and confirm that `PreToolUse` and `UserPromptSubmit` show
 silently, and trust follows the hook hash (a template update that changed
 `.codex/hooks.json` needs a new review). Report "not confirmed" rather than assuming. In Codex, start an allowed `/mnt/*` session as `ALLOW_MNT_SESSION=1 codex --no-daemon` (hooks run in Codex's background server and see its environment), and do not run Codex in a linked Git worktree (it loads no project hooks there; use a regular clone) — `docs/ai/hooks.md`.
 
-Sandbox dependencies (D20): on Linux/WSL2 run `command -v bwrap` and `command -v socat`
-and report each; missing ones mean the Claude Code sandbox cannot start (commands then
-run unsandboxed unless `sandbox.failIfUnavailable` is set). Native Windows → "no Claude
-Code sandbox". Deny rules are UX protection, not a security boundary
-(docs/ai/rules/environment.md).
+Sandbox (D20): the template enables the Claude Code sandbox softly
+(`sandbox.enabled: true`, no `failIfUnavailable`). On Linux/WSL2 run `command -v bwrap`
+and `command -v socat`: both present → ✅ sandbox active; one missing → ⚠️ shell
+commands run **unsandboxed** (remedy `sudo apt-get install -y bubblewrap socat`, then
+restart Claude Code). Native Windows → ℹ️ no Claude Code sandbox. A local opt-out in
+`.claude/settings.local.json` → ℹ️ report it. Deny rules are UX protection, not a
+security boundary (docs/ai/rules/environment.md).
 
 Inspect package/lock presence, types/gates, browser prerequisites, docs and selected
 contract source. Inspect GitHub authentication/repo/rules only through available
