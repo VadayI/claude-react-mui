@@ -40,7 +40,7 @@ location. When the user works with Codex, ask them to run `/hooks` in a Codex se
 in the project root and confirm that `PreToolUse` and `UserPromptSubmit` show
 **Active**: Codex loads `.codex/` only in a trusted project, skips unreviewed hooks
 silently, and trust follows the hook hash (a template update that changed
-`.codex/hooks.json` needs a new review). Report "not confirmed" rather than assuming.
+`.codex/hooks.json` needs a new review). Report "not confirmed" rather than assuming. In Codex, start an allowed `/mnt/*` session as `ALLOW_MNT_SESSION=1 codex --no-daemon` (hooks run in Codex's background server and see its environment), and do not run Codex in a linked Git worktree (it loads no project hooks there; use a regular clone) — `docs/ai/hooks.md`.
 
 Sandbox dependencies (D20): on Linux/WSL2 run `command -v bwrap` and `command -v socat`
 and report each; missing ones mean the Claude Code sandbox cannot start (commands then
