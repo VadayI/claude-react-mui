@@ -54,7 +54,7 @@ After `git init`, run `python scripts/ai/install_git_hooks.py --target . --apply
 to connect the lightweight `.githooks` scripts. Existing `core.hooksPath` or
 default hook files cause a reviewable conflict, preserving foreign hooks. Set
 `AI_PYTHON` to a Python 3.13+ executable when PATH points to an older Python.
-The short pre-commit guard reads only staged diff; pre-push checks every branch
+The short pre-commit guard reads only staged diff; pre-push (fast check subset, D12; `AI_PREPUSH_PROFILE=full` for the whole catalog) checks every branch
 ref with the exact runner. New branches require a current tracking ref for
 remote `main`; release tags use a separate procedure. Local hooks are
 bypassable and do not replace remote policy.

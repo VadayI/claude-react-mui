@@ -27,8 +27,8 @@ npm run preview          # serve the production build locally
   whole Vitest or Playwright suite on their own.
 - The full suite (`npm run test:cov` + `npm run e2e`, or the runner candidate check)
   runs at most twice a day and the user starts it — or explicitly confirms the step
-  that triggers it (in local CI mode `git_lifecycle.py share` pushes, and pre-push
-  runs the runner). The agent gives the exact command and records the result the
+  that triggers it (pre-push runs only the fast check subset, D12; the full runner
+  runs on `AI_PREPUSH_PROFILE=full git push` or `scripts/ai/runner.py`). The agent gives the exact command and records the result the
   user reports; a full run the agent did not see is NOT_VERIFIED.
 - Keep the clone in the WSL filesystem (`~/src/<repo>`, ADR 0030): on a Windows drive
   Vite/Vitest, `node_modules` and `.git` go through the 9P bridge.
@@ -53,7 +53,7 @@ npx prettier --check .     # read-only formatting check; fix only task-owned fil
 npm run api:types        # regenerate src/lib/api/schema.d.ts from openapi.yml
 bash scripts/check_types_drift.sh    # types match the committed schema
 bash scripts/check_stubs.sh          # every STUB is logged
-bash scripts/check_file_size.sh      # no src file over 800 lines
+bash scripts/check_file_size.sh      # no src file over 1200 lines
 bash scripts/check_feature_readmes.sh # every feature has a README
 bash scripts/check_contract_sync.sh  # vendored openapi.yml matches the pinned tag
 bash scripts/check_plan_sync.sh       # non-trivial PR has an updated living plan

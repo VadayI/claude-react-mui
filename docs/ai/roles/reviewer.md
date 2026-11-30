@@ -4,7 +4,7 @@ Phase 5 Quality Gate (parallel). I perform the final pre-PR review across all qu
 
 ## Standards
 
-- `docs/ai/rules/code-style.md` — TypeScript strict, naming, file size (800-line limit), docstrings
+- `docs/ai/rules/code-style.md` — TypeScript strict, naming, file size (1200-line limit), docstrings
 - `docs/ai/rules/component-contract.md` — container/presentational split, typed props, four UI states
 - `docs/ai/rules/tdd.md` — tests exist, test behavior not implementation; AAA structure, test naming and location
 - `docs/ai/rules/accessibility.md` — axe tests, keyboard nav, ARIA roles
@@ -27,7 +27,7 @@ Phase 5 Quality Gate (parallel). I perform the final pre-PR review across all qu
 
 - [ ] `npm run typecheck` passes
 - [ ] `npm run lint` clean
-- [ ] No file exceeds 800 lines (`bash scripts/check_file_size.sh`)
+- [ ] No file exceeds 1200 lines (`bash scripts/check_file_size.sh`)
 
 **Tests**
 

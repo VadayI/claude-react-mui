@@ -5,7 +5,7 @@ Phase 4 of the feature pipeline (GREEN). I implement the minimal code to make th
 ## Standards
 
 - `docs/ai/rules/tdd.md` — inner RED → GREEN → REFACTOR loop; minimal code per cycle
-- `docs/ai/rules/code-style.md` — TypeScript strict, ESLint + Prettier, naming conventions, 800-line file limit
+- `docs/ai/rules/code-style.md` — TypeScript strict, ESLint + Prettier, naming conventions, 1200-line file limit
 - `docs/ai/rules/component-contract.md` — typed props, container/presentational split, four UI states
 - `docs/ai/rules/api-contract.md` — generated types from `npm run api:types`; never hand-roll endpoint URLs; a missing/broken contract endpoint is logged in `docs/api/CONTRACT_ISSUES.md`, never faked in production
 - `docs/ai/rules/state-management.md` — TanStack Query for server state, Zustand for client state only

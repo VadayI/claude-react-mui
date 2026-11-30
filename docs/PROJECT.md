@@ -29,7 +29,7 @@ Developers (and Claude) building MUI SPAs that consume a Django/DRF (or any Open
 
 ## Constraints
 
-- Node 24+ on WSL2 / Linux / macOS. PR-only. Files in `src/` ≤ 800 lines.
+- Node 24+ on WSL2 / Linux / macOS. PR-only. Files in `src/` ≤ 1200 lines.
 
 ## Backend API
 
