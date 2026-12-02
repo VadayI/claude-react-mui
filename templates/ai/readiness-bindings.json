@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "kind": "react",
+  "bindings": {
+    "build": {
+      "catalog": "templates/ai/checks/react.json",
+      "checks": ["react.build"]
+    },
+    "contract_integrity": {
+      "catalog": "templates/ai/checks/react.json",
+      "checks": ["react.contract-sync", "react.api-types"]
+    },
+    "full_profile": {
+      "catalog": "templates/ai/checks/react.json",
+      "checks": ["react.audit", "react.typecheck", "react.lint", "react.file-size", "react.stubs",
+                 "react.feature-readmes", "react.api-types", "react.contract-sync", "react.unit-coverage",
+                 "react.build", "react.bundle-size", "react.bundle-secrets", "react.e2e"]
+    },
+    "react_bundle_secrets": {
+      "catalog": "templates/ai/checks/react.json",
+      "checks": ["react.bundle-secrets"]
+    },
+    "react_critical_e2e": {
+      "catalog": "templates/ai/checks/react.json",
+      "checks": ["react.e2e"]
+    }
+  }
+}

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
+import io
 import json
 import os
 from pathlib import Path
@@ -53,7 +55,7 @@ class ReactGateTests(unittest.TestCase):
     """Verify catalog completeness and deterministic wrapper outcomes."""
 
     def test_catalog_maps_all_react_workflow_checks(self):
-        """Require stable IDs and explicit network/NV semantics for all 15 checks.
+        """Require stable IDs and explicit network/NV semantics for all 16 checks.
 
         No arguments/return. Reads the candidate catalog only; no writes, Git, DB,
         subprocess, environment mutation, or network access.
@@ -64,7 +66,7 @@ class ReactGateTests(unittest.TestCase):
             "react.audit", "react.typecheck", "react.lint", "react.file-size", "react.stubs",
             "react.feature-readmes", "react.api-types", "react.contract-sync", "react.plan-sync",
             "react.routes-sync", "react.guides-sync", "react.unit-coverage", "react.build",
-            "react.bundle-size", "react.e2e",
+            "react.bundle-size", "react.bundle-secrets", "react.e2e",
         ])
         for item in catalog["checks"]:
             self.assertIn(item["network_access"], {"none", "loopback", "external"})
@@ -75,6 +77,8 @@ class ReactGateTests(unittest.TestCase):
         self.assertEqual(by_id["react.unit-coverage"]["ephemeral_outputs"], ["coverage/"])
         self.assertIn("dist/", by_id["react.build"]["ephemeral_outputs"])
         self.assertIn("dist/", by_id["react.bundle-size"]["ephemeral_outputs"])
+        self.assertEqual(by_id["react.bundle-secrets"]["argv"], ["{python}", "scripts/ai/react_gate.py", "bundle-secrets"])
+        self.assertIn("dist/", by_id["react.bundle-secrets"]["ephemeral_outputs"])
         self.assertEqual(
             by_id["react.e2e"]["ephemeral_outputs"], ["playwright-report/", "test-results/"]
         )
@@ -289,6 +293,38 @@ class ReactGateTests(unittest.TestCase):
             budget["bundle"]["initialJsGzipKb"] = 0.1
             (root / ".performance-budget.json").write_text(json.dumps(budget), encoding="utf-8")
             self.assertEqual(react_gate.bundle_budget(root), 1)
+
+    def test_bundle_secrets_scan_fails_without_printing_the_secret(self):
+        """A key in an emitted asset or a secret-named file fails; a clean dist passes.
+
+        No arguments/return. Writes a disposable synthetic ``dist`` only; no
+        subprocess, Git, DB, environment mutation, or network access.
+        """
+        secret = "AKIA" + "QWERTYUIOPASDFGH"
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            assets = root / "dist/assets"
+            assets.mkdir(parents=True)
+            (root / "dist/index.html").write_text('<script src="/assets/app.js"></script>', encoding="utf-8")
+            (assets / "app.js").write_text("const api='https://api.example.invalid';\n", encoding="utf-8")
+            (assets / "logo.png").write_bytes(b"\x89PNG\0binary")
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                self.assertEqual(react_gate.bundle_secrets_scan(root), 0)
+            self.assertIn("findings 0", out.getvalue())
+            (assets / "app.js").write_text(f"const api='x';\nconst key='{secret}';\n", encoding="utf-8")
+            (root / "dist/.env").write_text("TOKEN=value\n", encoding="utf-8")
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                self.assertEqual(react_gate.bundle_secrets_scan(root), 1)
+            report = out.getvalue() + err.getvalue()
+            self.assertIn("dist/assets/app.js: aws-access-key (line 2)", report)
+            self.assertIn("dist/.env: secret-path", report)
+            self.assertNotIn(secret, report)
+            self.assertNotIn("TOKEN=value", report)
+            (root / "dist/index.html").unlink()
+            with self.assertRaises(ValueError):
+                react_gate.bundle_secrets_scan(root)
 
     def test_playwright_config_delegates_server_lifecycle_to_wrapper(self):
         """Prevent Playwright from starting a second server in wrapper mode.

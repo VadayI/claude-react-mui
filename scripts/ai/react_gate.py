@@ -22,9 +22,11 @@ from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import project_state  # noqa: E402  (ten sam katalog scripts/ai; jedyny resolver stanu projektu)
+import onboarding_markers  # noqa: E402  (wzorce sekretów ze wspólnego rdzenia, P10-13)
 
 
 NOT_VERIFIED = 75
+BUNDLE_SCAN_LIMIT = 16 * 1024 * 1024
 SHA40 = re.compile(r"^[0-9a-f]{40}$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 REPOSITORY = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
@@ -558,6 +560,77 @@ def bundle(root: Path) -> int:
     return bundle_budget(root)
 
 
+def bundle_secrets_scan(root: Path) -> int:
+    """Scan the built ``dist/`` for secret-named files and narrow secret patterns.
+
+    Args:
+        root: Exact candidate export containing a finished ``dist`` build.
+
+    Returns:
+        0 when no finding exists; otherwise 1. Findings print the relative path,
+        the pattern code and the line, never the matched value (P10-13, P11-8).
+
+    Raises:
+        ValueError: If ``dist/index.html`` is missing or ``dist`` holds a link or
+            a special file (the scan must cover every emitted byte).
+
+    Side effects:
+        Reads files below ``dist`` only (text files up to 16 MiB are scanned in
+        full; larger ones are reported as findings); no writes, shell, Git, DB,
+        or network.
+    """
+    dist = root / "dist"
+    if dist.is_symlink() or not (dist / "index.html").is_file():
+        raise ValueError("dist/index.html must exist; build the candidate first")
+    findings: list[str] = []
+    scanned = 0
+    for path in sorted(dist.rglob("*")):
+        relative = path.relative_to(root).as_posix()
+        if path.is_symlink() or not (path.is_file() or path.is_dir()):
+            raise ValueError(f"Linked or special entry in dist: {relative}")
+        if path.is_dir():
+            continue
+        named = onboarding_markers.secret_path(relative)
+        if named:
+            findings.append(f"{relative}: {named}")
+            continue
+        size = path.stat().st_size
+        if size > BUNDLE_SCAN_LIMIT:
+            findings.append(f"{relative}: too-large-to-scan ({size} bytes)")
+            continue
+        data = path.read_bytes()
+        scanned += 1
+        if not onboarding_markers.is_text(data):
+            continue
+        # Tylko kod wzorca i numer wiersza: dopasowanie nigdy nie trafia do wyjścia.
+        findings.extend(f"{relative}: {item['code']} (line {item['line']})"
+                        for item in onboarding_markers.secret_content(data))
+    print(f"[react.bundle-secrets] scanned {scanned} files, findings {len(findings)}")
+    for finding in findings:
+        print(f"SECRET: {finding}", file=sys.stderr)
+    return 1 if findings else 0
+
+
+def bundle_secrets(root: Path) -> int:
+    """Build the exact candidate then scan its ``dist`` for shipped secrets.
+
+    Args:
+        root: Exact candidate export with npm dependencies provisioned.
+    Returns:
+        0 only when the build succeeds and the scan finds nothing; otherwise the
+        first nonzero result.
+
+    Side effects:
+        Runs the local build and writes only declared ``dist``/TypeScript
+        transient outputs inside the disposable candidate export. No network/DB/Git.
+    """
+    built = run_process([executable("npm"), "run", "build"], cwd=root, timeout=600)
+    emit_process(built)
+    if built.returncode:
+        return built.returncode
+    return bundle_secrets_scan(root)
+
+
 def stop_process_tree(process: subprocess.Popen[str]) -> None:
     """Stop the supervised local Vite process tree on Windows or POSIX.
 
@@ -684,6 +757,7 @@ def parser() -> argparse.ArgumentParser:
     policy_parser.add_argument("--run-context", type=Path, required=True)
     policy_parser.add_argument("--base-root", type=Path, required=True)
     sub.add_parser("bundle")
+    sub.add_parser("bundle-secrets")
     sub.add_parser("e2e")
     return result
 
@@ -710,6 +784,8 @@ def main() -> int:
             return policy(args.kind, root, args.run_context, args.base_root)
         if args.command == "bundle":
             return bundle(root)
+        if args.command == "bundle-secrets":
+            return bundle_secrets(root)
         if args.command == "e2e":
             return e2e(root)
         raise ValueError(f"Unsupported command: {args.command}")

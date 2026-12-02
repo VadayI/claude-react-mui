@@ -86,6 +86,38 @@ class FamilyDeliveryTests(unittest.TestCase):
             self.assertTrue((self.target / name).is_file())
         self.assertEqual(delivery.plan(ROOT, self.target), ({}, []))
 
+    def test_installed_readiness_bindings_validate_against_the_react_catalog(self):
+        """Deliver readiness tooling and prove the stack bindings resolve (P11-8).
+
+        No arguments or return value. Installs into the temporary target and runs
+        the delivered ``readiness_evidence.load_bindings`` there; no network or DB.
+        An unknown check ID in a copy of the bindings must be rejected.
+        """
+        self.install()
+        for name in ("scripts/ai/readiness_run.py", "scripts/ai/readiness_evidence.py",
+                     "scripts/ai/readiness_report.py", "templates/ai/readiness-bindings.json",
+                     "docs/ai/workflows/deployment-readiness.md", "docs/ai/roles/deployment-readiness.md",
+                     ".agents/skills/deployment-readiness/SKILL.md", ".claude/commands/deployment-readiness.md"):
+            self.assertTrue((self.target / name).is_file(), name)
+        probe = ("import json,sys; from pathlib import Path; sys.path.insert(0, sys.argv[1]); "
+                 "import readiness_evidence as r; root = Path(sys.argv[2]); "
+                 "loaded = r.load_bindings(root / sys.argv[3], root, 'react'); "
+                 "print(json.dumps(sorted(loaded['bindings'])))")
+        result = subprocess.run([sys.executable, "-c", probe, str(self.target / "scripts/ai"), str(self.target),
+                                 "templates/ai/readiness-bindings.json"],
+                                cwd=self.target, capture_output=True, text=True, encoding="utf-8", check=False)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(json.loads(result.stdout), ["build", "contract_integrity", "full_profile",
+                                                     "react_bundle_secrets", "react_critical_e2e"])
+        document = json.loads((self.target / "templates/ai/readiness-bindings.json").read_text(encoding="utf-8"))
+        document["bindings"]["build"]["checks"] = ["react.unknown"]
+        (self.target / "broken-bindings.json").write_text(json.dumps(document), encoding="utf-8")
+        broken = subprocess.run([sys.executable, "-c", probe, str(self.target / "scripts/ai"), str(self.target),
+                                 "broken-bindings.json"],
+                                cwd=self.target, capture_output=True, text=True, encoding="utf-8", check=False)
+        self.assertNotEqual(broken.returncode, 0)
+        self.assertIn("Unknown check IDs", broken.stderr)
+
     def test_customized_runner_catalog_conflicts_without_writes(self):
         """Preserve a customized installed catalog and block the complete update.
 

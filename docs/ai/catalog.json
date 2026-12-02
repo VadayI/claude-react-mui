@@ -17,7 +17,8 @@
         "ui-architect",
         "react-developer",
         "tester",
-        "reviewer"
+        "reviewer",
+        "deployment-readiness"
       ],
       "dependencies": [],
       "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
@@ -36,7 +37,8 @@
         "ui-architect",
         "react-developer",
         "tester",
-        "reviewer"
+        "reviewer",
+        "deployment-readiness"
       ],
       "dependencies": [
         "auth",
@@ -70,7 +72,8 @@
       "scope": "role-or-capability",
       "explicit_consumers": [],
       "declared_consumers": [
-        "react-developer"
+        "react-developer",
+        "deployment-readiness"
       ],
       "dependencies": [],
       "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
@@ -84,7 +87,9 @@
         "react-developer",
         "reviewer"
       ],
-      "declared_consumers": [],
+      "declared_consumers": [
+        "deployment-readiness"
+      ],
       "dependencies": [
         "component-contract",
         "feature-readme",
@@ -102,7 +107,9 @@
         "react-developer",
         "reviewer"
       ],
-      "declared_consumers": [],
+      "declared_consumers": [
+        "deployment-readiness"
+      ],
       "dependencies": [
         "accessibility",
         "api-contract",
@@ -118,7 +125,8 @@
       "explicit_consumers": [],
       "declared_consumers": [
         "react-developer",
-        "reviewer"
+        "reviewer",
+        "deployment-readiness"
       ],
       "dependencies": [
         "auth",
@@ -157,7 +165,10 @@
       "legacy_path": ".claude/rules/environment.md",
       "scope": "role-or-capability",
       "explicit_consumers": [],
-      "declared_consumers": [],
+      "declared_consumers": [
+        "deployment-readiness",
+        "project-onboarding"
+      ],
       "dependencies": [],
       "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
     },
@@ -173,7 +184,8 @@
       "declared_consumers": [
         "ui-architect",
         "react-developer",
-        "reviewer"
+        "reviewer",
+        "deployment-readiness"
       ],
       "dependencies": [
         "api-contract"
@@ -190,7 +202,8 @@
         "ui-architect",
         "react-developer",
         "tester",
-        "reviewer"
+        "reviewer",
+        "deployment-readiness"
       ],
       "dependencies": [
         "accessibility",
@@ -210,7 +223,10 @@
       "explicit_consumers": [
         "reviewer"
       ],
-      "declared_consumers": [],
+      "declared_consumers": [
+        "deployment-readiness",
+        "project-onboarding"
+      ],
       "dependencies": [],
       "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
     },
@@ -278,7 +294,8 @@
       "declared_consumers": [
         "react-developer",
         "tester",
-        "reviewer"
+        "reviewer",
+        "deployment-readiness"
       ],
       "dependencies": [],
       "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
@@ -289,7 +306,10 @@
       "legacy_path": ".claude/rules/node-commands.md",
       "scope": "role-or-capability",
       "explicit_consumers": [],
-      "declared_consumers": [],
+      "declared_consumers": [
+        "deployment-readiness",
+        "project-onboarding"
+      ],
       "dependencies": [],
       "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
     },
@@ -321,7 +341,8 @@
       "declared_consumers": [
         "ui-architect",
         "react-developer",
-        "reviewer"
+        "reviewer",
+        "deployment-readiness"
       ],
       "dependencies": [
         "accessibility",
@@ -377,7 +398,8 @@
       "declared_consumers": [
         "react-developer",
         "tester",
-        "reviewer"
+        "reviewer",
+        "deployment-readiness"
       ],
       "dependencies": [
         "api-contract",
@@ -415,7 +437,9 @@
         "tester",
         "reviewer"
       ],
-      "declared_consumers": [],
+      "declared_consumers": [
+        "deployment-readiness"
+      ],
       "dependencies": [
         "accessibility",
         "api-contract",
@@ -431,7 +455,8 @@
       "explicit_consumers": [],
       "declared_consumers": [
         "react-developer",
-        "reviewer"
+        "reviewer",
+        "deployment-readiness"
       ],
       "dependencies": [
         "api-contract",
@@ -469,7 +494,8 @@
       "declared_consumers": [
         "ui-architect",
         "tester",
-        "reviewer"
+        "reviewer",
+        "deployment-readiness"
       ],
       "dependencies": [
         "api-contract"
@@ -623,6 +649,42 @@
       ],
       "delivery": "file-list",
       "reason": "Conservative full-rule delivery for pilot; no unmeasured pruning. Coordinator-only workflow excluded."
+    },
+    "deployment-readiness": {
+      "path": "docs/ai/roles/deployment-readiness.md",
+      "rules": [
+        "accessibility",
+        "api-contract",
+        "auth",
+        "code-style",
+        "component-contract",
+        "dependencies-and-supply-chain",
+        "environment",
+        "feature-readme",
+        "forms-and-validation",
+        "git-operations",
+        "no-stubs",
+        "node-commands",
+        "performance-budgets",
+        "state-management",
+        "tdd",
+        "upgrade-policy",
+        "verification"
+      ],
+      "delivery": "file-list",
+      "read_only": false,
+      "reason": "P11 (D04): readiness evidence and report; writes only .ai-runtime/readiness, docs/deploy and project.json after consent."
+    },
+    "project-onboarding": {
+      "path": "docs/ai/roles/project-onboarding.md",
+      "rules": [
+        "environment",
+        "git-operations",
+        "node-commands"
+      ],
+      "delivery": "file-list",
+      "read_only": false,
+      "reason": "P11 Q2 (D04): role for the P10 project-onboarding workflow; writes only the run directory and the reviewed apply plan."
     }
   },
   "workflows": {
@@ -633,7 +695,8 @@
     "bootstrap": "docs/ai/workflows/bootstrap.md",
     "update-from-template": "docs/ai/workflows/update-from-template.md",
     "handoff": "docs/ai/workflows/handoff.md",
-    "project-onboarding": "docs/ai/workflows/project-onboarding.md"
+    "project-onboarding": "docs/ai/workflows/project-onboarding.md",
+    "deployment-readiness": "docs/ai/workflows/deployment-readiness.md"
   },
   "legacy_inventory": {
     "agents": 22,
