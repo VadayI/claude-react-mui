@@ -12,6 +12,10 @@
       "ownership": "template",
       "sha256": "3152901a1f1002317b5c92fe758c874d2f69fbd7778e3297f46442c18b296e3c"
     },
+    ".agents/skills/project-onboarding/SKILL.md": {
+      "ownership": "template",
+      "sha256": "04ded457c7eb2484895a81d3cb77b9412a61a553855b72b4982d413ccdca9afe"
+    },
     ".agents/skills/update-from-template/SKILL.md": {
       "ownership": "template",
       "sha256": "592f3a60f20f64a02a80828473dd6b66e560ffe663d73d98e411daf5eb9e8176"
@@ -51,6 +55,10 @@
     ".claude/commands/handoff.md": {
       "ownership": "template",
       "sha256": "ae674cf2148e55a805f736fac8d1658bc6d07b8620ec309752448ffebdae2988"
+    },
+    ".claude/commands/project-onboarding.md": {
+      "ownership": "template",
+      "sha256": "b8463766401958ce5e2b2db8cbf918044bf214fb9ba8491364e0e5eb8e745d3d"
     },
     ".claude/commands/update-from-template.md": {
       "ownership": "template",
@@ -217,7 +225,7 @@
   "schema_version": 1,
   "sources": {
     "AGENTS.md": "dc6fc635ab58a680556916b58a1f6aace0f916bc6195b38e813291e7730d15b6",
-    "docs/ai/catalog.json": "4ac139ba690ba21ecc2a2d5209eda25056775e418d3b3b35678cb1812ef71979",
+    "docs/ai/catalog.json": "9b59c7879ef833552a8f29a3f6ed0108a5f0ddcc72c720cb90af2affd5fc7d18",
     "docs/ai/roles/react-developer.md": "f85a41f192ce4b060f74fecb91e6edc1672b09f8f0c246f6f16c499e0d970a63",
     "docs/ai/roles/reviewer.md": "3b05f548f23fdc05f97e1f45a4bf6bf89697b1d2d706050e9cc807bfd7be8d13",
     "docs/ai/roles/tester.md": "884d756c8044b39d52af2f7632a959d9e00aaf74add348c326852a230f753892",
@@ -251,9 +259,10 @@
     "docs/ai/rules/verification.md": "dc890a63a7cb9619cb6ac18eeb1ce3eeccd0415f6e39103dd1685fb49164a345",
     "docs/ai/rules/workflow.md": "6d632cc86edc678b42469d6a215a1b94e23c8406e5138c21cc17bc9b023ba0df",
     "docs/ai/workflows/bootstrap.md": "c97ad359b18ee9e71a5624c889e55aa5ee58193b3bd44c8dd53ba2e6a564dde2",
-    "docs/ai/workflows/doctor.md": "b2749ca2da0c33af60cb316705cc50015a1760a4affbac52878fcfde32ee4766",
+    "docs/ai/workflows/doctor.md": "4227cd58b2cd7d1f67ec83c2f2a47a2e9df002e9dd20ac5c1fb2caca622e0dbe",
     "docs/ai/workflows/handoff.md": "32f3a5e7809fcc42582b23ba2bb18b718067348a5dd11453247df8ef6b067c6b",
     "docs/ai/workflows/orchestrate.md": "4a6ec1c5fc4617a214e540f4341d4ab7500881708d0afb24d18aaf3a4de30cc0",
+    "docs/ai/workflows/project-onboarding.md": "24815e9f3f3c724bdee9c71aa5b82f982be024fcf281dbefcf1f9379db68d921",
     "docs/ai/workflows/update-from-template.md": "1dbb91b83110d52bb9d8f94dbb72a80271565c58ca644c35b929ad74ea51bebe",
     "docs/ai/workflows/verify.md": "809eb31ca74673c0c3e0f57407acadfcbd7d6f1c0fffacf5ee715474cc623aa1",
     "docs/ai/workflows/wrap-up.md": "b68952a6e4190380692489c3dd5502435720606a2a23b7d4cfd7a5bd8154d38f"

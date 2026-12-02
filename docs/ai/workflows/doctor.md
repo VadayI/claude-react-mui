@@ -12,6 +12,12 @@ Read AGENTS.md and the environment, node-commands and mcp-stack rules. Respect a
 already chosen language. Inspect Git root, branch, HEAD, status, worktrees and
 relevant config without changing them. Classify fresh, incomplete, active or foreign
 project. A missing fresh-project artifact is not a passing installed capability.
+For `foreign` (a project not derived from this template: no
+`docs/project-state/template-lineage.json`) recommend the `project-onboarding`
+procedure, started from a checkout that already has the family core (this template
+or a derived project) with this project as its target — never in a session opened in
+the foreign project (`docs/ai/onboarding.md`). Adopting a foreign project into this
+template is not available (P12): never recommend adopt or bootstrap for it.
 
 Run `python --version`, `node --version`, `npm --version`, `git --version` and
 `gh --version`. Probe the selected CLI version; the other CLI is optional for a

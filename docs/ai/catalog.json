@@ -632,7 +632,8 @@
     "orchestrate": "docs/ai/workflows/orchestrate.md",
     "bootstrap": "docs/ai/workflows/bootstrap.md",
     "update-from-template": "docs/ai/workflows/update-from-template.md",
-    "handoff": "docs/ai/workflows/handoff.md"
+    "handoff": "docs/ai/workflows/handoff.md",
+    "project-onboarding": "docs/ai/workflows/project-onboarding.md"
   },
   "legacy_inventory": {
     "agents": 22,
