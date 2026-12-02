@@ -1,6 +1,6 @@
 ## 2026-12-01 — P10 project onboarding (consumer)
 
-Branch `feat/p10-onboarding` from `main`. Core on a development pin (contract `dd69a7b`); repin to the integrated core after the contract merge. Merge of this repository — on the user's command (D01).
+Branch `feat/p10-onboarding` from `main`. Contract P10 merged 2026-12-02 (#74, `bc4a42b`); core on the integrated pin (contract `bc4a42b`). Merge of this repository — on the user's command (D01).
 
 - Workflow `project-onboarding` delivered (core, catalog, adapters, `seed-inputs.json`); `/doctor` recommends onboarding for a foreign project, without adopt until P12.
 - This session: `docs/sessions/20261201T190019Z-claude-7f8d14.md`.

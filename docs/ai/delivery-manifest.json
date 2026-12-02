@@ -450,7 +450,7 @@
     },
     "docs/ai/core-source.json": {
       "ownership": "template",
-      "sha256": "d14d8e236961e4687e53cb80294222c4d4f3981262408c7b05037ad1689922a6"
+      "sha256": "de307bffb4a73b3b36c3e7fdc9c9d3c8040bad234750e1d29decb3f4e9a958f7"
     },
     "docs/ai/decisions/0001-portable-family-core.md": {
       "ownership": "template",
