@@ -4,6 +4,7 @@ Branch `feat/p10-onboarding` from `main`. Core on a development pin (contract `d
 
 - Workflow `project-onboarding` delivered (core, catalog, adapters, `seed-inputs.json`); `/doctor` recommends onboarding for a foreign project, without adopt until P12.
 - This session: `docs/sessions/20261201T190019Z-claude-7f8d14.md`.
+- Dependency security fix for the npm audit gate (not P10-specific): `react-router` 7.18.7, `cross-spawn` 7.1.2; stale `picomatch` exception removed.
 - Native Windows `-Step Test` OK (4th run, after test-fixture portability fixes). Manual acceptance 2026-12-02 on `sublix_manager_v2` (WSL, Docker Desktop) — PASS: (a) audit-only via Claude Code and Codex (target tree hash unchanged), (b) isolation positive and negative runs, (c) `/mnt` target → D17 STOP, (d) apply + `/adopt --dry-run --report` with both negatives. Still NOT_VERIFIED: native PowerShell isolation scripts, a real `/adopt`.
 - Next: merge on command (Round 2 of `MERGE-P10`); then P11.
 
