@@ -33,6 +33,10 @@ Infrastructure agent for the frontend: Docker images, nginx static serving, VPS 
 5. **VPS deploy** — `git pull`, `docker compose -f docker-compose.staging.yml up -d --build`, smoke-check with `curl`.
 6. **Reverse proxy** — nginx/Traefik subdomain config; HTTPS via Let's Encrypt.
 
+## Readiness gate (P11-12)
+
+Before an ordered staging deploy: read `docs/deploy/readiness/<profile>.md`. Continue only when its **pre-deploy** verdict is `READY` or `READY_WITH_LIMITATIONS` and its identity block names the current `git rev-parse HEAD` and config digest. Otherwise STOP and point to `/deployment-readiness` (`docs/ai/workflows/deployment-readiness.md`). After the deploy, give the user the post-deploy commands (smoke and deep link on `<STAGING_HOST>`, CORS preflight against the API) and hand the output to the `deployment-readiness` workflow with `--phase post_deploy`. Readiness never deploys; you never run `docker`/`ssh` on the user's machine yourself — the user runs the commands. `react.bundle-secrets` (runner) proves no secret shipped in `dist/`.
+
 ## Commands
 
 ```bash
@@ -41,4 +45,4 @@ npm run typecheck          # must pass before build
 docker build -t frontend . # test the multi-stage build locally
 ```
 
-<!-- last reviewed: 2026-06-02 -->
+<!-- last reviewed: 2026-12-02 (P11: readiness gate before deploy, post-deploy handoff) -->

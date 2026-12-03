@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import signal
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -22,9 +23,11 @@ from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import project_state  # noqa: E402  (ten sam katalog scripts/ai; jedyny resolver stanu projektu)
+import onboarding_markers  # noqa: E402  (wzorce sekretów ze wspólnego rdzenia, P10-13)
 
 
 NOT_VERIFIED = 75
+BUNDLE_SCAN_LIMIT = 16 * 1024 * 1024
 SHA40 = re.compile(r"^[0-9a-f]{40}$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 REPOSITORY = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$")
@@ -558,6 +561,77 @@ def bundle(root: Path) -> int:
     return bundle_budget(root)
 
 
+def bundle_secrets_scan(root: Path) -> int:
+    """Scan the built ``dist/`` for secret-named files and narrow secret patterns.
+
+    Args:
+        root: Exact candidate export containing a finished ``dist`` build.
+
+    Returns:
+        0 when no finding exists; otherwise 1. Findings print the relative path,
+        the pattern code and the line, never the matched value (P10-13, P11-8).
+
+    Raises:
+        ValueError: If ``dist/index.html`` is missing or ``dist`` holds a link or
+            a special file (the scan must cover every emitted byte).
+
+    Side effects:
+        Reads files below ``dist`` only (text files up to 16 MiB are scanned in
+        full; larger ones are reported as findings); no writes, shell, Git, DB,
+        or network.
+    """
+    dist = root / "dist"
+    if dist.is_symlink() or not (dist / "index.html").is_file():
+        raise ValueError("dist/index.html must exist; build the candidate first")
+    findings: list[str] = []
+    scanned = 0
+    for path in sorted(dist.rglob("*")):
+        relative = path.relative_to(root).as_posix()
+        if path.is_symlink() or not (path.is_file() or path.is_dir()):
+            raise ValueError(f"Linked or special entry in dist: {relative}")
+        if path.is_dir():
+            continue
+        named = onboarding_markers.secret_path(relative)
+        if named:
+            findings.append(f"{relative}: {named}")
+            continue
+        size = path.stat().st_size
+        if size > BUNDLE_SCAN_LIMIT:
+            findings.append(f"{relative}: too-large-to-scan ({size} bytes)")
+            continue
+        data = path.read_bytes()
+        scanned += 1
+        if not onboarding_markers.is_text(data):
+            continue
+        # Tylko kod wzorca i numer wiersza: dopasowanie nigdy nie trafia do wyjścia.
+        findings.extend(f"{relative}: {item['code']} (line {item['line']})"
+                        for item in onboarding_markers.secret_content(data))
+    print(f"[react.bundle-secrets] scanned {scanned} files, findings {len(findings)}")
+    for finding in findings:
+        print(f"SECRET: {finding}", file=sys.stderr)
+    return 1 if findings else 0
+
+
+def bundle_secrets(root: Path) -> int:
+    """Build the exact candidate then scan its ``dist`` for shipped secrets.
+
+    Args:
+        root: Exact candidate export with npm dependencies provisioned.
+    Returns:
+        0 only when the build succeeds and the scan finds nothing; otherwise the
+        first nonzero result.
+
+    Side effects:
+        Runs the local build and writes only declared ``dist``/TypeScript
+        transient outputs inside the disposable candidate export. No network/DB/Git.
+    """
+    built = run_process([executable("npm"), "run", "build"], cwd=root, timeout=600)
+    emit_process(built)
+    if built.returncode:
+        return built.returncode
+    return bundle_secrets_scan(root)
+
+
 def stop_process_tree(process: subprocess.Popen[str]) -> None:
     """Stop the supervised local Vite process tree on Windows or POSIX.
 
@@ -614,6 +688,73 @@ def wait_for_server(process: subprocess.Popen[str], url: str, timeout: int = 120
     raise RuntimeError("Vite loopback health check timed out")
 
 
+E2E_HOST = "127.0.0.1"
+E2E_PORT_ENV = "REACT_E2E_PORT"
+
+
+def port_in_use(host: str, port: int) -> bool:
+    """Report whether another process owns ``host:port``.
+
+    Args:
+        host: Loopback address to probe.
+        port: TCP port to probe.
+
+    Returns:
+        True when a connection succeeds or, after a refused connection, the
+        port cannot be bound the way Node/Vite binds it (a listener with a
+        full accept queue refuses connections on Windows yet stays busy).
+
+    Side effects:
+        One bounded loopback TCP connect attempt and, when it fails, a
+        transient bind/close of one socket; no data is sent, no writes.
+    """
+    try:
+        with socket.create_connection((host, port), timeout=1):
+            return True
+    except OSError:
+        pass
+    # Odmowa połączenia nie dowodzi wolnego portu: Windows odrzuca SYN przy pełnej kolejce listen.
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        if os.name != "nt":
+            # Jak libuv na POSIX: SO_REUSEADDR ignoruje TIME_WAIT, ale nie aktywnego słuchacza.
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            probe.bind((host, port))
+        except OSError:
+            return True
+    return False
+
+
+def e2e_port(environment: dict[str, str]) -> int:
+    """Choose the loopback port for the supervised Vite server.
+
+    Args:
+        environment: Process environment; ``REACT_E2E_PORT`` pins a port.
+
+    Returns:
+        The pinned port when it is free, otherwise a port the OS reports free
+        right now (bind to port 0), so busy ports of other projects or
+        containers never collide with the gate (like ``check_mock.sh``).
+
+    Raises:
+        NotVerified: If the pinned value is invalid or already owned by
+            another process (testing a foreign server would be misleading).
+
+    Side effects:
+        Loopback probe or a transient bind/close of one socket; no writes.
+    """
+    pinned = environment.get(E2E_PORT_ENV, "").strip()
+    if pinned:
+        if not pinned.isdigit() or not 1024 <= int(pinned) <= 65535:
+            raise NotVerified(f"{E2E_PORT_ENV} must be a port number 1024-65535")
+        if port_in_use(E2E_HOST, int(pinned)):
+            raise NotVerified(f"{E2E_PORT_ENV}={pinned} is already in use by another process")
+        return int(pinned)
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.bind((E2E_HOST, 0))
+        return probe.getsockname()[1]
+
+
 def e2e(root: Path) -> int:
     """Supervise Vite, Chromium Playwright tests, a11y scans, and HTML reporting.
 
@@ -625,19 +766,24 @@ def e2e(root: Path) -> int:
         when the declared Chromium prerequisite is unavailable.
 
     Raises:
+        NotVerified: If the pinned port is busy or Vite does not stay up on the
+            chosen port (another process took it); a foreign server is never tested.
         RuntimeError/OSError: If the local server cannot start or be supervised.
 
     Side effects:
-        Starts one loopback Vite server, runs Playwright (including checked-in axe
-        assertions), writes declared reports inside the disposable export, and always
-        terminates the supervised process tree. No external network or DB is used.
+        Starts one loopback Vite server on a free port (``REACT_E2E_PORT`` pins
+        one), runs Playwright (including checked-in axe assertions), writes declared
+        reports inside the disposable export, and always terminates the supervised
+        process tree. No external network or DB is used.
     """
+    port = e2e_port(dict(os.environ))
+    base = f"http://{E2E_HOST}:{port}"
     env = dict(os.environ)
     env.update({
-        "PLAYWRIGHT_BASE_URL": "http://127.0.0.1:5173",
+        "PLAYWRIGHT_BASE_URL": base,
         "PLAYWRIGHT_EXTERNAL_SERVER": "true",
         "VITE_MSW_ENABLED": "true",
-        "VITE_API_BASE_URL": "http://127.0.0.1:5173",
+        "VITE_API_BASE_URL": base,
     })
     options: dict[str, object] = {
         "cwd": root, "env": env, "stdout": subprocess.PIPE, "stderr": subprocess.STDOUT,
@@ -648,11 +794,17 @@ def e2e(root: Path) -> int:
     else:
         options["start_new_session"] = True
     server = subprocess.Popen(
-        [*local_node_cli(root, "vite/bin/vite.js"), "--host", "127.0.0.1", "--port", "5173", "--strictPort"],
+        [*local_node_cli(root, "vite/bin/vite.js"), "--host", E2E_HOST, "--port", str(port), "--strictPort"],
         **options,
     )
     try:
-        wait_for_server(server, "http://127.0.0.1:5173/")
+        wait_for_server(server, f"{base}/")
+        # Wyścig: inny proces mógł zająć port między wyborem a startem Vite (--strictPort kończy Vite).
+        time.sleep(1)
+        if server.poll() is not None:
+            raise NotVerified(f"Vite exited ({server.returncode}) after the health check; "
+                              f"port {port} was taken by another process")
+        print(f"[react.e2e] Vite on {base}")
         result = run_process(
             [*local_node_cli(root, "@playwright/test/cli.js"), "test", "--workers=1"],
             cwd=root, env=env, timeout=900,
@@ -684,6 +836,7 @@ def parser() -> argparse.ArgumentParser:
     policy_parser.add_argument("--run-context", type=Path, required=True)
     policy_parser.add_argument("--base-root", type=Path, required=True)
     sub.add_parser("bundle")
+    sub.add_parser("bundle-secrets")
     sub.add_parser("e2e")
     return result
 
@@ -710,6 +863,8 @@ def main() -> int:
             return policy(args.kind, root, args.run_context, args.base_root)
         if args.command == "bundle":
             return bundle(root)
+        if args.command == "bundle-secrets":
+            return bundle_secrets(root)
         if args.command == "e2e":
             return e2e(root)
         raise ValueError(f"Unsupported command: {args.command}")
