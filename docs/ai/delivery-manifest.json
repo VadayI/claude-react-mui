@@ -474,7 +474,7 @@
     },
     "docs/ai/core-source.json": {
       "ownership": "template",
-      "sha256": "229f8f10999cc035ba673d8900ee6615dc429f5099fbb2cc42ad8cd514dfb43f"
+      "sha256": "82b6126d3ab2b716fd5cb09ce6fd6bc322b280138dbfceccaf5ac44a2b1a516d"
     },
     "docs/ai/decisions/0001-portable-family-core.md": {
       "ownership": "template",
@@ -498,7 +498,7 @@
     },
     "docs/ai/generated/adapters-manifest.json": {
       "ownership": "template",
-      "sha256": "e592368782ef9b15ab60ce54cf5fdd730b576b0038501b00e50806331ccb3f5f"
+      "sha256": "1adc0ad17abf2cab2494c7730933fd6b97b2e64ffc454efeac4afbe285380859"
     },
     "docs/ai/generated/role-packs/deployment-readiness.md": {
       "ownership": "template",
@@ -734,7 +734,7 @@
     },
     "docs/ai/workflows/deployment-readiness.md": {
       "ownership": "template",
-      "sha256": "42dc391c818908ac115d5055575d7cb8a5eccd571889e1b594cface601361558"
+      "sha256": "a628aa5c2178da88aedc38128fd87c0eb876c186235107f45be940a1dbebd40b"
     },
     "docs/ai/workflows/doctor.md": {
       "ownership": "template",
@@ -906,7 +906,7 @@
     },
     "scripts/ai/readiness_run.py": {
       "ownership": "template",
-      "sha256": "db685023ceaf69184b9646cfe7f884c6f1a3b0bb91f9ad30ee6564fcee63feec"
+      "sha256": "8e818d50aed5e4feaa9648117e059d08bf6ed2b35b05745a990959100fcb4ab5"
     },
     "scripts/ai/run_role.py": {
       "ownership": "template",
