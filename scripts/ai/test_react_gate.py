@@ -356,6 +356,27 @@ class ReactGateTests(unittest.TestCase):
             busy.close()
         self.assertEqual(react_gate.e2e_port({react_gate.E2E_PORT_ENV: str(taken)}), taken)
 
+    def test_refused_connection_to_a_bound_port_still_counts_as_busy(self):
+        """A listener that refuses connections (full queue on Windows) is still busy.
+
+        No arguments/return. Binds one loopback listener and mocks the connect
+        attempt; no subprocess, Git, DB, filesystem writes, or external network.
+        """
+        import socket
+        busy = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        busy.bind((react_gate.E2E_HOST, 0))
+        busy.listen(1)
+        taken = busy.getsockname()[1]
+        try:
+            with mock.patch.object(react_gate.socket, "create_connection", side_effect=ConnectionRefusedError):
+                self.assertTrue(react_gate.port_in_use(react_gate.E2E_HOST, taken))
+                with self.assertRaises(react_gate.NotVerified):
+                    react_gate.e2e_port({react_gate.E2E_PORT_ENV: str(taken)})
+        finally:
+            busy.close()
+        with mock.patch.object(react_gate.socket, "create_connection", side_effect=ConnectionRefusedError):
+            self.assertFalse(react_gate.port_in_use(react_gate.E2E_HOST, taken))
+
     def test_playwright_config_delegates_server_lifecycle_to_wrapper(self):
         """Prevent Playwright from starting a second server in wrapper mode.
 

@@ -693,23 +693,36 @@ E2E_PORT_ENV = "REACT_E2E_PORT"
 
 
 def port_in_use(host: str, port: int) -> bool:
-    """Report whether something already accepts TCP connections on ``host:port``.
+    """Report whether another process owns ``host:port``.
 
     Args:
         host: Loopback address to probe.
         port: TCP port to probe.
 
     Returns:
-        True when a connection succeeds (another process owns the port).
+        True when a connection succeeds or, after a refused connection, the
+        port cannot be bound the way Node/Vite binds it (a listener with a
+        full accept queue refuses connections on Windows yet stays busy).
 
     Side effects:
-        One bounded loopback TCP connect attempt; no data is sent, no writes.
+        One bounded loopback TCP connect attempt and, when it fails, a
+        transient bind/close of one socket; no data is sent, no writes.
     """
     try:
         with socket.create_connection((host, port), timeout=1):
             return True
     except OSError:
-        return False
+        pass
+    # Odmowa połączenia nie dowodzi wolnego portu: Windows odrzuca SYN przy pełnej kolejce listen.
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        if os.name != "nt":
+            # Jak libuv na POSIX: SO_REUSEADDR ignoruje TIME_WAIT, ale nie aktywnego słuchacza.
+            probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            probe.bind((host, port))
+        except OSError:
+            return True
+    return False
 
 
 def e2e_port(environment: dict[str, str]) -> int:
