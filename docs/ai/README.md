@@ -58,6 +58,10 @@ through `templates/ai/readiness-bindings.json`, including the
 `react.bundle-secrets` scan of `dist/`) and the manual/target output you showed.
 `devops` deploys only after a pre-deploy READY/READY_WITH_LIMITATIONS report in
 `docs/deploy/readiness/<profile>.md`; readiness itself never deploys.
+The runner's `react.e2e` starts its Vite server on a loopback port the OS
+reports free (never a fixed 5173 that another project or container may own);
+`REACT_E2E_PORT` pins one, and a busy pin is NOT_VERIFIED, never a test of a
+foreign server.
 
 After `git init`, run `python scripts/ai/install_git_hooks.py --target . --apply`
 to connect the lightweight `.githooks` scripts. Existing `core.hooksPath` or

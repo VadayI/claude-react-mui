@@ -454,7 +454,7 @@
     },
     "docs/ai/README.md": {
       "ownership": "template",
-      "sha256": "31ad07414f68dfe74e4af5a735eaaecbc73dbdfac2209788f3810d87f5ec4162"
+      "sha256": "414c3936b0ce032cd0d2edb7051c0d8e2924890dd77a66c7ea29f42d6156671e"
     },
     "docs/ai/adapter-generation.md": {
       "ownership": "template",
@@ -890,7 +890,7 @@
     },
     "scripts/ai/react_gate.py": {
       "ownership": "template",
-      "sha256": "0a41333fd6a882429a5a8bdf97ead71c6dc8603b605fd591f6bab092e1f043b6"
+      "sha256": "5471e38730b092b4dc12e8c6e425a8aed243f2f63e707bbacb0e436e3b99c063"
     },
     "scripts/ai/readiness.py": {
       "ownership": "template",
@@ -950,7 +950,7 @@
     },
     "scripts/ai/test_react_gate.py": {
       "ownership": "template",
-      "sha256": "8e8f73974fd8b1a03ef5ed1b3eeda9e53090a675edb3dc6c87d2b1fd88db99ba"
+      "sha256": "59e3cd13b143fd1cb8a84ec117bafe8204a3f33e80bf24f86eeafb8a55ce47ae"
     },
     "scripts/ai/test_seed_inventory.py": {
       "ownership": "template",

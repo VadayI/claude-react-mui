@@ -326,6 +326,36 @@ class ReactGateTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 react_gate.bundle_secrets_scan(root)
 
+    def test_e2e_port_avoids_busy_ports_and_honours_a_free_pin(self):
+        """Busy ports are never chosen; a busy pin is NOT_VERIFIED before Vite starts.
+
+        No arguments/return. Binds loopback listeners only; no subprocess, Git, DB,
+        filesystem writes, or external network.
+        """
+        import socket
+        busy = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        busy.bind((react_gate.E2E_HOST, 0))
+        busy.listen(1)
+        taken = busy.getsockname()[1]
+        try:
+            self.assertTrue(react_gate.port_in_use(react_gate.E2E_HOST, taken))
+            chosen = react_gate.e2e_port({})
+            self.assertNotEqual(chosen, taken)
+            self.assertFalse(react_gate.port_in_use(react_gate.E2E_HOST, chosen))
+            with self.assertRaises(react_gate.NotVerified):
+                react_gate.e2e_port({react_gate.E2E_PORT_ENV: str(taken)})
+            with mock.patch.dict(react_gate.os.environ, {react_gate.E2E_PORT_ENV: str(taken)}):
+                with mock.patch.object(react_gate.subprocess, "Popen") as popen:
+                    with self.assertRaises(react_gate.NotVerified):
+                        react_gate.e2e(Path("does-not-matter"))
+                popen.assert_not_called()
+            for bad in ("80", "abc", "70000"):
+                with self.subTest(bad=bad), self.assertRaises(react_gate.NotVerified):
+                    react_gate.e2e_port({react_gate.E2E_PORT_ENV: bad})
+        finally:
+            busy.close()
+        self.assertEqual(react_gate.e2e_port({react_gate.E2E_PORT_ENV: str(taken)}), taken)
+
     def test_playwright_config_delegates_server_lifecycle_to_wrapper(self):
         """Prevent Playwright from starting a second server in wrapper mode.
 

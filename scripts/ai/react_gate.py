@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import signal
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -687,6 +688,60 @@ def wait_for_server(process: subprocess.Popen[str], url: str, timeout: int = 120
     raise RuntimeError("Vite loopback health check timed out")
 
 
+E2E_HOST = "127.0.0.1"
+E2E_PORT_ENV = "REACT_E2E_PORT"
+
+
+def port_in_use(host: str, port: int) -> bool:
+    """Report whether something already accepts TCP connections on ``host:port``.
+
+    Args:
+        host: Loopback address to probe.
+        port: TCP port to probe.
+
+    Returns:
+        True when a connection succeeds (another process owns the port).
+
+    Side effects:
+        One bounded loopback TCP connect attempt; no data is sent, no writes.
+    """
+    try:
+        with socket.create_connection((host, port), timeout=1):
+            return True
+    except OSError:
+        return False
+
+
+def e2e_port(environment: dict[str, str]) -> int:
+    """Choose the loopback port for the supervised Vite server.
+
+    Args:
+        environment: Process environment; ``REACT_E2E_PORT`` pins a port.
+
+    Returns:
+        The pinned port when it is free, otherwise a port the OS reports free
+        right now (bind to port 0), so busy ports of other projects or
+        containers never collide with the gate (like ``check_mock.sh``).
+
+    Raises:
+        NotVerified: If the pinned value is invalid or already owned by
+            another process (testing a foreign server would be misleading).
+
+    Side effects:
+        Loopback probe or a transient bind/close of one socket; no writes.
+    """
+    pinned = environment.get(E2E_PORT_ENV, "").strip()
+    if pinned:
+        if not pinned.isdigit() or not 1024 <= int(pinned) <= 65535:
+            raise NotVerified(f"{E2E_PORT_ENV} must be a port number 1024-65535")
+        if port_in_use(E2E_HOST, int(pinned)):
+            raise NotVerified(f"{E2E_PORT_ENV}={pinned} is already in use by another process")
+        return int(pinned)
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.bind((E2E_HOST, 0))
+        return probe.getsockname()[1]
+
+
 def e2e(root: Path) -> int:
     """Supervise Vite, Chromium Playwright tests, a11y scans, and HTML reporting.
 
@@ -698,19 +753,24 @@ def e2e(root: Path) -> int:
         when the declared Chromium prerequisite is unavailable.
 
     Raises:
+        NotVerified: If the pinned port is busy or Vite does not stay up on the
+            chosen port (another process took it); a foreign server is never tested.
         RuntimeError/OSError: If the local server cannot start or be supervised.
 
     Side effects:
-        Starts one loopback Vite server, runs Playwright (including checked-in axe
-        assertions), writes declared reports inside the disposable export, and always
-        terminates the supervised process tree. No external network or DB is used.
+        Starts one loopback Vite server on a free port (``REACT_E2E_PORT`` pins
+        one), runs Playwright (including checked-in axe assertions), writes declared
+        reports inside the disposable export, and always terminates the supervised
+        process tree. No external network or DB is used.
     """
+    port = e2e_port(dict(os.environ))
+    base = f"http://{E2E_HOST}:{port}"
     env = dict(os.environ)
     env.update({
-        "PLAYWRIGHT_BASE_URL": "http://127.0.0.1:5173",
+        "PLAYWRIGHT_BASE_URL": base,
         "PLAYWRIGHT_EXTERNAL_SERVER": "true",
         "VITE_MSW_ENABLED": "true",
-        "VITE_API_BASE_URL": "http://127.0.0.1:5173",
+        "VITE_API_BASE_URL": base,
     })
     options: dict[str, object] = {
         "cwd": root, "env": env, "stdout": subprocess.PIPE, "stderr": subprocess.STDOUT,
@@ -721,11 +781,17 @@ def e2e(root: Path) -> int:
     else:
         options["start_new_session"] = True
     server = subprocess.Popen(
-        [*local_node_cli(root, "vite/bin/vite.js"), "--host", "127.0.0.1", "--port", "5173", "--strictPort"],
+        [*local_node_cli(root, "vite/bin/vite.js"), "--host", E2E_HOST, "--port", str(port), "--strictPort"],
         **options,
     )
     try:
-        wait_for_server(server, "http://127.0.0.1:5173/")
+        wait_for_server(server, f"{base}/")
+        # Wyścig: inny proces mógł zająć port między wyborem a startem Vite (--strictPort kończy Vite).
+        time.sleep(1)
+        if server.poll() is not None:
+            raise NotVerified(f"Vite exited ({server.returncode}) after the health check; "
+                              f"port {port} was taken by another process")
+        print(f"[react.e2e] Vite on {base}")
         result = run_process(
             [*local_node_cli(root, "@playwright/test/cli.js"), "test", "--workers=1"],
             cwd=root, env=env, timeout=900,
