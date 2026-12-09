@@ -138,4 +138,5 @@ No `tester` for pure infrastructure changes.
 | User-facing guides (end-user + developer)                   | `guide-writer`             | Documentation phase when surface changed; on demand via `/guides`             |
 | File-size audit + folder-split plan                         | `code-structure-auditor`   | standalone, read-only; on demand via `/structure-audit`                       |
 | Sync a derived project's config to a newer template version | `template-sync`            | standalone; on demand via `/update-from-template` (PR-only)                   |
+| Deployment readiness of an exact revision/config            | `deployment-readiness`     | before `devops` deploys (pre-deploy READY/RWL) and after it (post-deploy smoke); `/deployment-readiness`; never deploys |
 | Complex feature-sliced design                               | `domain-architect`         | after `ba`, before `ui-architect`                                             |

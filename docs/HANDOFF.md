@@ -1,3 +1,14 @@
+## 2026-12-02 — P11 deployment-readiness and react.bundle-secrets (consumer)
+
+Branch `feat/p11-readiness` from `main`. Contract P11 merged 2026-12-04 (#75, `511a8cb`); core on the integrated pin (contract `511a8cb`). Merge of this repository — on the user's command (D01).
+
+- Workflow `deployment-readiness` (React specialization) and role, `readiness_run.py` from the core; new runner check `react.bundle-secrets` (`react_gate.py bundle-secrets`: build, then scan `dist/` for secret-named files and secret patterns without printing them); `templates/ai/readiness-bindings.json` (`react_api_target`, `secrets_config` stay manual); `devops` gets the readiness gate and the post-deploy handoff.
+- `react.e2e` uses an OS-assigned free loopback port (`REACT_E2E_PORT` pin, busy pin → NOT_VERIFIED; a refused connection is re-checked by bind, for Windows); workflow rules: never suggest stopping foreign containers or the runtime, targets on `127.0.0.1::<port>`.
+- This session: `docs/sessions/20261202T155538Z-claude-915ef4.md`.
+- Native Windows `-Step Test` OK (after the `port_in_use` fix `d9ee4b8`). Manual acceptance 2026-12-02/03 (WSL sandboxes, Claude Code 2.1.335, Codex 0.172.0) — PASS (a)–(e); this repository: (a) negative NOT_READY (E2E FAIL), positive READY 16/16 with report, config change → new run NOT_VERIFIED.
+- Deferred to P12: SHA-256 of the evidence note in the record; stack target commands in `commands.sh`.
+- Next: merge on command (Round 2 of `MERGE-P11`); then P12.
+
 ## 2026-12-01 — P10 project onboarding (consumer)
 
 Branch `feat/p10-onboarding` from `main`. Contract P10 merged 2026-12-02 (#74, `bc4a42b`); core on the integrated pin (contract `bc4a42b`). Merge of this repository — on the user's command (D01).

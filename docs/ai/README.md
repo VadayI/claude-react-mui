@@ -50,6 +50,19 @@ initial GitHub push with a zero-OID previous commit cannot prove an exact base
 and fails the runner honestly; use a reviewed manual run with an explicit base
 once one exists.
 
+Deployment readiness (P11, `docs/ai/readiness.md`): the `deployment-readiness`
+workflow (`/deployment-readiness`, Codex skill of the same name) decides whether
+an exact revision, artifact and config may be deployed for a saved profile in
+`docs/project-state/project.json`, using the runner result you ran (bound
+through `templates/ai/readiness-bindings.json`, including the
+`react.bundle-secrets` scan of `dist/`) and the manual/target output you showed.
+`devops` deploys only after a pre-deploy READY/READY_WITH_LIMITATIONS report in
+`docs/deploy/readiness/<profile>.md`; readiness itself never deploys.
+The runner's `react.e2e` starts its Vite server on a loopback port the OS
+reports free (never a fixed 5173 that another project or container may own);
+`REACT_E2E_PORT` pins one, and a busy pin is NOT_VERIFIED, never a test of a
+foreign server.
+
 After `git init`, run `python scripts/ai/install_git_hooks.py --target . --apply`
 to connect the lightweight `.githooks` scripts. Existing `core.hooksPath` or
 default hook files cause a reviewable conflict, preserving foreign hooks. Set
