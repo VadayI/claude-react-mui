@@ -73,7 +73,11 @@ Use `gh auth status` and repository reachability to check GitHub access without
 printing tokens or personal account metadata. Existing credential-manager auth is
 valid; a named PAT environment variable is not mandatory. Check only access
 required for the requested operation. Optional MCP/plugins are capability
-implementations, with documented CLI/browser/official-doc equivalents.
+implementations, with documented CLI/browser/official-doc equivalents. The
+committed plugin baseline is `github`, `context7` and `playwright` from
+`claude-plugins-official` (ADR 0032, D24); personal plugins such as `superpowers`
+stay in user settings. The pinned `.mcp.json` servers are an alternative to a
+plugin, never both; context7 reads `CONTEXT7_API_KEY` from the environment.
 
 Inspect the app skeleton, package/lockfile, Vite/TypeScript config, non-secret
 `.env.example`, API pin, docs and registries. Missing app/dependencies before

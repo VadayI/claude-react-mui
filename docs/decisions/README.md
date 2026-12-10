@@ -40,5 +40,6 @@ the highest existing one.
 | 0029 | File-size limit 800 (supersedes 0013; superseded by 0031) |
 | 0030 | WSL ext4 working clone; agent sessions on `/mnt` only with explicit permission (supersedes 0009) |
 | 0031 | File-size limit 1200 (supersedes 0029) |
+| 0032 | Plugin and MCP baseline (D24): github/context7/playwright committed, superpowers personal, pinned `.mcp.json`, context7 key through env |
 
 > Index added in the 2026-06-16 template audit. Keep in sync when adding an ADR.

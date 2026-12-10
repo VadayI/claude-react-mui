@@ -1,5 +1,5 @@
 ---
-model: sonnet
+model: haiku
 ---
 
 Report installed vs expected Claude plugins and print paste-ready `/plugin install` commands for any that are missing.
@@ -14,16 +14,16 @@ node scripts/log-cmd.mjs /plugins "$ARGUMENTS"
 
 ### 1. Required plugin baseline
 
-The expected plugins for this project are:
+The committed baseline (`.claude/settings.json` `enabledPlugins`, ADR 0032, D24):
 | Plugin | Purpose |
 |---|---|
-| `superpowers@superpowers-marketplace` | Core agent capabilities |
-| `playwright@claude-plugins-official` | E2e test integration |
+| `playwright@claude-plugins-official` | E2e test integration, running design inspection |
 | `github@claude-plugins-official` | GitHub MCP (PRs, reviews) |
 | `context7@claude-plugins-official` | Up-to-date library docs |
 
 Optional (personal/global, not committed):
 
+- `superpowers@claude-plugins-official` — workflow skills (personal; report as personal, not missing).
 - `claude-hud@claude-hud` — HUD UI for monitoring sessions.
 
 Intentionally NOT in the baseline (covered by project agents):
@@ -36,7 +36,7 @@ Read `.claude/settings.json` `enabledPlugins`. Cross-reference against the basel
 
 ### 3. Check for MCP conflicts
 
-Verify that `github` and `context7` are not enabled both via plugin AND via `.mcp.json` `enabledMcpjsonServers`. Dual registration causes duplicate tool names. Report any conflict and explain how to disable one path.
+Verify that `github` and `context7` are not enabled both via plugin AND via `.mcp.json` `enabledMcpjsonServers`. Dual registration causes duplicate tool names. Report any conflict and explain how to disable one path. The `.mcp.json` fallback servers are pinned (`github-mcp-server:v2.3.0`, `@upstash/context7-mcp@4.9.8`); context7 reads `CONTEXT7_API_KEY` from the environment, never from a command-line argument.
 
 ### 4. Report
 
@@ -59,4 +59,4 @@ Remind the user that even with plugins installed, the following env vars must be
 
 Never print token values.
 
-<!-- last reviewed: 2026-06-02 -->
+<!-- last reviewed: 2026-12-10 (P12 W1: D24 baseline, ADR 0032) -->

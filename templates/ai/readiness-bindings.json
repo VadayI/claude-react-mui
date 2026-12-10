@@ -1,6 +1,52 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "kind": "react",
+  "target_commands": {
+    "react_spa_routing": {
+      "sh": [
+        "curl -s -o /dev/null -w '%{http_code}\\n' https://<TARGET_HOST>/<DEEP_ROUTE>"
+      ],
+      "ps1": [
+        "(Invoke-WebRequest -UseBasicParsing -SkipHttpErrorCheck https://<TARGET_HOST>/<DEEP_ROUTE>).StatusCode"
+      ]
+    },
+    "react_cache_assets": {
+      "sh": [
+        "curl -fsSI https://<TARGET_HOST>/ | grep -i '^cache-control'",
+        "curl -fsSI https://<TARGET_HOST>/assets/<HASHED_ASSET> | grep -i '^cache-control'"
+      ],
+      "ps1": [
+        "(Invoke-WebRequest -UseBasicParsing -Method Head https://<TARGET_HOST>/).Headers['Cache-Control']",
+        "(Invoke-WebRequest -UseBasicParsing -Method Head https://<TARGET_HOST>/assets/<HASHED_ASSET>).Headers['Cache-Control']"
+      ]
+    },
+    "react_api_target": {
+      "sh": [
+        "grep -rl '<EXPECTED_API_BASE_URL>' dist/assets/ | head -n 1",
+        "cat contract.lock.json"
+      ],
+      "ps1": [
+        "Get-ChildItem dist/assets -Recurse -File | Select-String -Pattern '<EXPECTED_API_BASE_URL>' -SimpleMatch -List | Select-Object -First 1",
+        "Get-Content contract.lock.json"
+      ]
+    },
+    "react_auth_cors": {
+      "sh": [
+        "curl -s -o /dev/null -D - -X OPTIONS -H 'Origin: https://<TARGET_HOST>' -H 'Access-Control-Request-Method: GET' https://<API_HOST>/api/v1/<PROTECTED_PATH> | grep -i '^access-control-allow-origin'"
+      ],
+      "ps1": [
+        "(Invoke-WebRequest -UseBasicParsing -SkipHttpErrorCheck -Method Options -Headers @{ Origin = 'https://<TARGET_HOST>'; 'Access-Control-Request-Method' = 'GET' } https://<API_HOST>/api/v1/<PROTECTED_PATH>).Headers['Access-Control-Allow-Origin']"
+      ]
+    },
+    "target_smoke": {
+      "sh": [
+        "curl -fsS -o /dev/null -w '%{http_code}\\n' https://<TARGET_HOST>/"
+      ],
+      "ps1": [
+        "(Invoke-WebRequest -UseBasicParsing https://<TARGET_HOST>/).StatusCode"
+      ]
+    }
+  },
   "bindings": {
     "build": {
       "catalog": "templates/ai/checks/react.json",

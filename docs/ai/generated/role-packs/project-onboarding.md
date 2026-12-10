@@ -51,101 +51,6 @@ Use local .claude/skills recipe files as documentation when a skill adapter is u
 
 <!-- END SOURCE docs/ai/roles/project-onboarding.md -->
 
-<!-- SOURCE docs/ai/rules/environment.md SHA256 386d5c2c0a1619df07c6a528c72495acf74ea2e3f1deb29cfbd923fd4f394d9f -->
-
-# Environment specification
-
-Doctor is read-only: detect, report and identify a concrete remedy. It never
-installs dependencies/plugins, starts services, copies env files or repairs Git.
-Existing user authorization applies to separately requested remediation.
-
-## System capabilities
-
-- Node 24 is the primary React target; Node 26 is an additional compatibility
-  check, never a substitute. npm must resolve to the same operating environment.
-- Python 3.13+ runs shared template tooling without application dependencies.
-- Native Windows uses PowerShell and explicit Git Bash for Bash gate scripts.
-  Do not accidentally invoke the WSL launcher named `bash`. Linux uses native
-  tools. WSL/macOS support is NOT_VERIFIED unless actually exercised.
-- Claude hooks (D18, `docs/ai/hooks.md`) address scripts through
-  `$CLAUDE_PROJECT_DIR`, start Python as `"${AI_PYTHON:-python3}"` and the policy
-  hooks are fail-closed. On native Windows that needs Git for Windows (Git Bash)
-  and `AI_PYTHON` set to the real `python.exe` (`python3` there is usually the
-  Microsoft Store alias); otherwise every gated action is blocked.
-- Paths may include spaces and Unicode. In WSL the clone lives in ext4
-  (`~/src/<repo>`, ADR 0030, supersedes 0009): a Windows drive (`/mnt/c`, `/mnt/d`,
-  9P/drvfs) blocks agent sessions without `ALLOW_MNT_SESSION=1` (D17). Doctor reports
-  such a location ⚠️ with the move checklist (`docs/ai/wsl-ext4-migration.md`) and the
-  heuristic: `time ls -R . >/dev/null` versus a clone in `~/src` (10–50×), and
-  `docker stats` during tests (CPU far below 100 % × cores = waiting for disk).
-  Native Windows (NTFS, no 9P) is a separate supported runner (ADR 0028).
-- Record Git, gh, selected agent CLI, shell and runtime versions. Claude is not
-  required for Codex operation, nor Codex for Claude operation.
-- Codex hooks (D19, `docs/ai/hooks.md`): `.codex/hooks.json` runs the same policy
-  scripts as the Claude hooks, but only in a trusted project and only after the user
-  reviewed it with `/hooks` (trust follows the hook hash; a template update that
-  changes the file needs a new review). `python scripts/ai/hook_check.py codex`
-  checks the file. On native Windows Codex runs hooks through PowerShell.
-- **Deny rules are UX protection, not a security boundary.** `permissions.deny`
-  (`Read(/**/.env)` …) stops Claude's built-in file tools only; a shell command
-  (`node -e "require('fs').readFileSync('.env')"`) is outside them, and Codex does
-  not read them at all. Never describe a secret as protected because a deny rule
-  exists. The boundary is the OS sandbox: the Claude Code Bash/PowerShell sandbox on
-  Linux/WSL2 (needs `bubblewrap` and `socat`; without them commands run unsandboxed
-  unless `sandbox.failIfUnavailable` is set; Docker does not run inside it; no
-  sandbox on native Windows) and Codex `--sandbox` (`scripts/ai/launch.py`).
-- **The template enables the Claude Code sandbox softly (D20, P08c pilot).**
-  `.claude/settings.json` sets `sandbox.enabled: true` without `failIfUnavailable`:
-  on Linux/WSL2 with `bubblewrap` and `socat` shell commands run isolated (shell reads
-  of `.env` fail with `EACCES`); without them, and on native Windows, they run
-  unsandboxed and `/doctor` reports it. `autoAllowBashIfSandboxed: false` keeps the
-  usual permission prompts. `docker` runs outside the sandbox through
-  `excludedCommands`, which match the command text: a wrapped call (`cd … &&`, a
-  redirect, `$(...)`, a chained command) stays sandboxed and Docker then fails. The
-  sandbox lets commands write only to the project and `$TMPDIR`; scripts use
-  `mktemp`/`${TMPDIR:-/tmp}`, never a fixed `/tmp/...` path. Network: npm registry and
-  GitHub are allowed; other hosts prompt. Pilot measurements: vitest 8.7 → 16.4 s,
-  build 3.6 → 7.6 s, typecheck 3.3 → 4.4 s, `make gates` 5.6 → 5.0 s. A project can
-  turn it off in `.claude/settings.local.json` (`"sandbox": {"enabled": false}`).
-- Playwright browser availability is needed for E2E. Installation is a separate
-  authorized setup action, not a read-only capability check.
-- Docker is optional for local Vite development; required checks that depend on
-  it remain NOT_VERIFIED if unavailable. Never silently omit those checks.
-- Do not mix Windows Node/CLI with Linux dependencies in WSL. Report mixed PATH
-  evidence and select a consistent toolchain; do not change global PATH/trust.
-
-Run `node scripts/session-start.mjs` explicitly (or `node scripts/detect-env.mjs` for
-the stack probe alone). The shared detector writes `.ai-runtime/environment.json`
-(`python scripts/ai/detector.py --repository . --write`, Python 3.13+) and the stack
-probe writes `.ai-runtime/env-detect.json`; these are the only allowed doctor report
-side effects. A legacy `.claude/memory/env-detect.json` is moved to `.ai-runtime/` by
-the probe; two differing copies are reported, never merged. A previous hook report
-can be stale. Never hand-edit detection facts or fabricate supported flags.
-
-## Access and project state
-
-Use `gh auth status` and repository reachability to check GitHub access without
-printing tokens or personal account metadata. Existing credential-manager auth is
-valid; a named PAT environment variable is not mandatory. Check only access
-required for the requested operation. Optional MCP/plugins are capability
-implementations, with documented CLI/browser/official-doc equivalents.
-
-Inspect the app skeleton, package/lockfile, Vite/TypeScript config, non-secret
-`.env.example`, API pin, docs and registries. Missing app/dependencies before
-bootstrap are 'not set up', not a failed app. Never read real env files. An absent
-local env file alone does not block an app configured through safe defaults.
-
-Read Git branch/status and tracked paths. Preserve foreign work, stash, refs and
-worktrees. Verify feature-branch policy and active CI choice. Branch protection
-must correspond to real checks; do not require nonexistent hosted statuses in
-local mode. Missing hosted access does not block independent local work.
-
-Full type/lint/test/contract/build checks belong to `verify`, not environment
-inspection. Distinguish available commands from commands actually executed.
-
-<!-- END SOURCE docs/ai/rules/environment.md -->
-
-
 <!-- SOURCE docs/ai/rules/git-operations.md SHA256 2693c92f690183a5098e14cc7fea6c721efdd69c8bf9d7b2aadfa29ca9b17af1 -->
 
 # Git operations
@@ -241,100 +146,345 @@ At the end of a session, update and commit: the session record in `docs/sessions
 <!-- END SOURCE docs/ai/rules/git-operations.md -->
 
 
-<!-- SOURCE docs/ai/rules/node-commands.md SHA256 f3dbddf1d46f0d9dfb8df46ae32de4af0227d8b0ef69eb52a828daeb61995c68 -->
+<!-- SOURCE docs/ai/rules/no-stubs.md SHA256 3341cb09601dbeb83e8534055aabf38b2d6547d2cbc03caeff90a6acb56d4d9d -->
 
-# Node / development commands
+# No stubs / no fake data in production code (enforced)
 
-Node 24 is the primary runtime. Use PowerShell on native Windows and invoke
-Bash scripts with the explicit Git for Windows bash executable. Linux uses its
-native Bash. Do not mix Windows and WSL toolchains. Paths with spaces/Unicode
-must be passed as arguments, not assembled into unquoted shell commands.
+TDD's GREEN phase ("minimal code to pass") legitimately produces **temporary stubs** — hardcoded return values, empty handlers, fake datasets that satisfy a test without real logic. That is fine **inside the inner loop on a feature branch**. The risk is a stub surviving into a merged PR. This rule makes every stub **visible, tracked, and gated** so none reaches `main` unnoticed.
 
-Run environment detection explicitly; hooks are not assumed. In WSL keep the clone
-in ext4 (ADR 0030); agent sessions on a mounted Windows drive are blocked without
-`ALLOW_MNT_SESSION=1` (D17). In such an explicitly allowed session retain Vitest
-forks: the historical Tinypool Atomics.wait/9p limitation is not a reason to switch
-pools blindly. Record WSL/macOS as unverified without runs.
+## Canonical marker (one greppable token)
 
-## Day-to-day (local)
+- Any intentional placeholder in non-test code is marked with **`// STUB:`** plus a reason, e.g. `// STUB: returns fixed list until /todos pagination lands (#142)`.
+- For unimplemented branches, prefer `throw new Error("STUB: <reason>")` — it is self-flagging (tests covering it fail).
+- One token only (`STUB`) so `grep`/CI can find every one of them.
 
-```bash
-npm ci                   # lockfile-exact install; dependency upgrades are separate
-npm run dev              # Vite dev server (http://localhost:5173)
-npm run build            # production build → dist/
-npm run preview          # serve the production build locally
+## Mock / fake data — tests and MSW only
+
+Mock objects, fixtures, and fake datasets live in **tests** and the **MSW handlers** (`src/test/`, `src/mocks/`) or in explicit Storybook stories / dev-only fixtures. **Production code (`src/`, excluding test and mock files) must never** contain inline fake data, hardcoded sample payloads, or imports of test factories. A hardcoded "example" component response is a `// STUB:`.
+
+## The ledger — `docs/STUBS.md`
+
+Every `// STUB:` / `throw new Error("STUB: …")` in `src/` (excluding `*.test.*`, `*.spec.*`, `src/test/**`, `src/mocks/**`, `*.stories.*`) MUST have a matching entry in `docs/STUBS.md`:
+
+```
+| File:line | Reason | Test that must force the real impl | Owner | Date |
+|---|---|---|---|---|
+| src/features/todos/hooks/useTodos.ts:42 | fixed list until pagination lands | useTodos paginates | @your-handle | 2026-06-02 |
 ```
 
-## Full suite vs targeted runs (D12)
+CI fails if a STUB exists in `src/` whose file is not listed in `docs/STUBS.md`. This is what _forces_ recording it — unlogged stubs do not merge.
 
-- Agents run only targeted subsets: `npx vitest run <changed files or folder>`,
-  `npx vitest run -t "<name>"`, `npx playwright test <spec>`. They never start the
-  whole Vitest or Playwright suite on their own.
-- The full suite (`npm run test:cov` + `npm run e2e`, or the runner candidate check)
-  runs at most twice a day and the user starts it — or explicitly confirms the step
-  that triggers it (pre-push runs only the fast check subset, D12; the full runner
-  runs on `AI_PREPUSH_PROFILE=full git push` or `scripts/ai/runner.py`). The agent gives the exact command and records the result the
-  user reports; a full run the agent did not see is NOT_VERIFIED.
-- Keep the clone in the WSL filesystem (`~/src/<repo>`, ADR 0030): on a Windows drive
-  Vite/Vitest, `node_modules` and `.git` go through the 9P bridge.
+> **Ledger initialization.** On `/bootstrap`, `docs/STUBS.md` is initialized as an **empty ledger for this project** — the header row + column definitions, with the example/template row removed.
 
-## TDD loop
+## Lifecycle
 
-```bash
-npm run test             # vitest watch (inner loop)
-npx vitest run <path>    # targeted (agents)
-npm run test:run         # vitest once — full suite (user, D12)
-npm run test:cov         # vitest + coverage — full suite (user, D12)
-npm run e2e              # playwright run — full suite (user, D12); agents: npx playwright test <spec>
-npm run e2e:ui           # playwright UI mode (debug)
+1. **GREEN (inner loop):** a stub is allowed only to get the current test green quickly. Mark it `// STUB:` immediately and add a `docs/STUBS.md` row.
+2. **REFACTOR:** replace the stub with real logic, or — if deferred deliberately — keep it marked + logged and add the test that will later force the implementation.
+3. **Quality Gate / PR:** `reviewer` and `security-scanner` explicitly flag any stub or hardcoded/fake data; unlogged stubs are 🔴. No `// STUB:` reaches `main` without a ledger entry; ideally none reaches `main` at all.
+
+## Triangulation (prevent stubs from passing)
+
+Defeat naive hardcoded returns by asserting behavior from **at least 2–3 distinct cases** (empty / one / many / error), not a single example. `tester` writes triangulating cases so "render one hardcoded row" cannot stay green. This is the strongest guard.
+
+## Enforcement (the gate)
+
+- **ESLint** `no-warning-comments` (configured for `TODO`/`FIXME`/`XXX`/`HACK`) flags generic leftover markers as errors in CI — secondary net.
+- **`scripts/check_stubs.sh`** (run in `frontend-ci.yml` and locally): greps `src/` for `STUB` / `throw new Error("STUB`, excludes test/mock/story files, and **exits non-zero** for any stub whose file is not recorded in `docs/STUBS.md`. Run it locally before pushing.
+- **`/wrap-up`** reports residual STUBs at end of session.
+- **Reviewer/security gate:** a stub in production logic (especially anything returning auth/permission/financial values, or faking an API response) is a blocker, not a nit.
+
+## Binds these agents (rule is auto-loaded)
+
+- `react-developer` — when stubbing to go GREEN, immediately add the `// STUB:` marker and a `docs/STUBS.md` row; remove in REFACTOR when possible.
+- `tester` — triangulate so hardcoded returns fail; add the test named in the ledger that will force the real implementation.
+- `reviewer` / `security-scanner` — at the Quality Gate, flag every stub / fake-data / unlogged marker.
+
+> Goal: stubs are a _visible, temporary_ TDD tool — never silent technical debt that ships.
+
+<!-- END SOURCE docs/ai/rules/no-stubs.md -->
+
+
+<!-- SOURCE docs/ai/rules/preflight.md SHA256 d6edca439cc631e0c2be17926bf613202c07706428af97c247822e9c4a9a23d5 -->
+
+# Project kickoff preflight
+
+Before implementation, verify the inputs needed for the actual task:
+
+1. A usable brief: user request, README or docs/PROJECT.md states the scope,
+   users and affected flows. Ask only for missing decisions that block the task.
+2. Declared React/Vite/TypeScript/MUI/Query/Zustand stack and consistent package
+   metadata. Follow the existing architecture; investigate contradictory inputs.
+3. The external API pin and vendored schema are available and integrity checked.
+   Use non-secret pin metadata/current authorized environment; do not read .env.
+   Pull/regenerate through supported tooling when needed. Missing endpoints are
+   contract work, never an excuse to invent an API. See api-contract.md.
+4. Design references are recommended: docs/design, an accessible running design,
+   Figma assets, theme tokens or brief. Record L1-L4 fidelity (default L3). Inspect
+   live designs with an available browser capability. Without references, record
+   use of MUI defaults; unavailable optional browser plugins are not blockers.
+5. Consult current official library documentation for changed APIs. Context7 is
+   an optional implementation; official docs are an equivalent. If no verified
+   source is reachable, identify the affected uncertainty rather than claiming
+   verified compatibility or blocking unrelated work.
+6. For remote operations, check gh authentication/repository access without
+   secrets. Local implementation can proceed without GitHub. Record remote
+   checks as NOT_VERIFIED until the required access is available.
+
+Stop only the dependent action when an essential input is missing; proceed with
+independent authorized work. No additional approval is needed for decisions
+already supplied by the user. Doctor checks environment capabilities; preflight
+checks task inputs. Coordinators delegate within an explicitly selected pipeline;
+workers do not adopt a coordinator-only prohibition against implementation.
+
+<!-- END SOURCE docs/ai/rules/preflight.md -->
+
+
+<!-- SOURCE docs/ai/rules/verification.md SHA256 dc890a63a7cb9619cb6ac18eeb1ce3eeccd0415f6e39103dd1685fb49164a345 -->
+
+# Feature verification handoff (mandatory, automatic block)
+
+Every feature that adds or changes a screen/route MUST ship a **human-facing verification guide** so the user (or a reviewer) can confirm the slice works by driving the real UI — in the **dev server** and via ready-to-run **Playwright** steps. The automated suites prove correctness for CI; this guide is the manual, click-through smoke test a person runs against a running app. Generated automatically at the end of the feature pipeline and on demand via `/verify`.
+
+> Why this exists: tests are green in the runner, but the user still wants a concrete "open this route / do this / expect to see this" checklist to trust the feature by hand. The guide is derived from the route/component contract, never hand-invented, so it cannot drift from the real screens.
+
+## The deliverable — `docs/verify/<feature>.md`
+
+One markdown file per feature (slug matches the branch/feature name), written by `docs-writer` in the **Documentation** phase (phase 6), BEFORE the PR opens. Required sections, in order:
+
+1. **Scope** — one line: which routes/screens this feature covers.
+2. **Prerequisites** — base URL (`http://localhost:5173` in dev), how to start (`npm run dev`), how to seed/auth (which MSW scenario or how to log in if hitting a real backend).
+3. **Per screen** — for each `route → screen`:
+   - **Manual step**: navigate to the route, what to do, what you should see (the success state).
+   - **The four states**: how to trigger and what to expect for loading, empty, and error (e.g. which MSW handler/scenario forces the error).
+   - **Keyboard pass**: operate the primary action using only the keyboard; focus is visible and logical.
+   - **Playwright**: the spec file + the `npm run e2e -- <file>` invocation that automates this journey.
+4. **Done when** — a short checklist the user ticks: success renders, all four states verified, keyboard-only works, axe clean, Playwright green.
+
+Keep it copy-paste runnable. Routes come from `docs/project-state/routes.json`; do not invent screens the contract does not have.
+
+## Source of truth — `docs/project-state/routes.json`
+
+Generated from a machine-readable route registry so it always matches the real app. `ui-architect` writes/updates an entry the moment it fixes a contract (phase 2). Schema per entry:
+
+```json
+{
+  "path": "/todos",
+  "feature": "todos",
+  "screen": "TodosPage",
+  "auth": "authenticated",
+  "states": ["loading", "success", "empty", "error"],
+  "consumes": ["GET /api/v1/todos/", "POST /api/v1/todos/"],
+  "notes": "list + create"
+}
 ```
 
-## Quality gates (run locally before pushing)
+`auth` is one of `anonymous` | `authenticated` | `role:<name>`. `consumes` entries trace to the OpenAPI schema (docs/ai/rules/api-contract.md).
 
-```bash
-npm run typecheck        # tsc --noEmit
-npm run lint             # eslint (incl. jsx-a11y)
-npx prettier --check .     # read-only formatting check; fix only task-owned files
-npm run api:types        # regenerate src/lib/api/schema.d.ts from openapi.yml
-bash scripts/check_types_drift.sh    # types match the committed schema
-bash scripts/check_stubs.sh          # every STUB is logged
-bash scripts/check_file_size.sh      # no src file over 1200 lines
-bash scripts/check_feature_readmes.sh # every feature has a README
-bash scripts/check_contract_sync.sh  # vendored openapi.yml matches the pinned tag
-bash scripts/check_plan_sync.sh       # non-trivial PR has an updated living plan
-bash scripts/check_routes_registry.sh # router change reconciled with routes.json + docs/verify
-bash scripts/check_guides_sync.sh     # route/auth change updates docs/guides
-npm audit --audit-level=high          # no high/critical advisories
-npm run build && bash scripts/check_bundle_size.sh  # bundle within .performance-budget.json (gzipped)
+### Reconciliation (enforced)
+
+After GREEN, before the PR opens, `docs-writer` reconciles routes across: `docs/project-state/routes.json` ↔ the live router (`src/app/router.tsx`) ↔ `docs/api/INDEX.md` (consumed endpoints) ↔ the OpenAPI schema. The live router + schema are the source of truth; stale registry entries are corrected/removed.
+
+**CI gate `scripts/check_routes_registry.sh`** enforces this on a PR: if `src/app/router.tsx` changes, both `docs/project-state/routes.json` and a `docs/verify/*.md` must be updated in the same PR, and `routes.json` must be valid JSON.
+
+## Lifecycle (per feature)
+
+1. **Phase 2 — contract.** `ui-architect` appends/updates the feature's routes in `docs/project-state/routes.json`.
+2. **Phases 3–4 — RED/GREEN.** No verification work; the registry entry already exists.
+3. **Phase 6 — docs.** `docs-writer` reconciles, generates/refreshes `docs/verify/<feature>.md`, includes it in the PR.
+4. **On demand.** `/verify` regenerates it; with `--run` it executes the Playwright steps against a running app and reports pass/fail.
+
+## Binds these agents (rule is auto-loaded)
+
+- `ui-architect` — the contract is incomplete until the feature's routes are recorded in `docs/project-state/routes.json`.
+- `docs-writer` — owns `docs/verify/<feature>.md`; runs the reconciliation and generates the guide before declaring the PR ready.
+- `reviewer` — flags a PR that adds/changes a screen without a matching `docs/verify/<feature>.md` or whose `routes.json` disagrees with the router.
+- `tester` — the states and keyboard/error paths listed in the guide must each correspond to a real test; the guide is the manual mirror of those tests.
+
+> Goal: the moment a feature is green, the user has a concrete, contract-derived "open these routes, do this, expect this" guide — generated, never guessed.
+
+<!-- END SOURCE docs/ai/rules/verification.md -->
+
+
+<!-- SOURCE docs/ai/rules/architecture.md SHA256 c3844652f12857304c65c2c8cb9b3057e42d608489b02edce7aa8021caa74e9d -->
+
+# Project architecture
+
+## Contract-first, frontend-only
+
+This repo is the **frontend**. The REST API contract is authored in the external `VadayI/claude-api-contract` repository and consumed here via a typed client generated from it. Both this frontend and the `claude-django` backend are fellow consumers — neither generates the canon. See docs/ai/rules/api-contract.md. The UI never invents endpoints; a missing endpoint is a **contract-repo task** (`VadayI/claude-api-contract`), not a frontend fake.
+
+Order of work on a feature:
+
+1. The UI slice is built test-first: UI contract (routes/components/states) → outer Playwright test (RED) → inner Vitest/RTL tests with MSW (RED) → components/hooks/stores/client (GREEN) → docs.
+2. If the feature needs a new endpoint, that is flagged to the contract repo; the frontend codes against the schema once it exists (or a `// STUB:` + ledger entry while waiting, never a silent fake).
+
+## Project structure (feature-sliced)
+
+```
+src/
+├── app/                    # application shell
+│   ├── App.tsx             # root, providers composed here
+│   ├── router.tsx          # React Router data router (routes + loaders)
+│   ├── providers/          # QueryClientProvider, ThemeProvider, etc.
+│   └── guards/             # route guards (auth/role)
+├── theme/                  # central MUI theme (palette, typography, components)
+├── lib/
+│   ├── api/                # openapi.yml, schema.d.ts (generated), client.ts
+│   └── query/              # QueryClient + defaults
+├── components/             # shared, generic presentational components
+├── features/               # domain features (one folder per feature)
+│   └── <feature>/
+│       ├── api/            # endpoint wrappers, query keys, DTO→view-model mappers
+│       ├── hooks/          # use<Feature> query/mutation hooks
+│       ├── components/     # feature components (container + presentational)
+│       ├── store/          # feature-local Zustand store(s) — or store.ts for a single store
+│       └── README.md       # feature primer (docs/ai/rules/feature-readme.md)
+├── test/                   # test setup, MSW server, factories
+└── mocks/                  # MSW handlers + browser worker (dev)
+e2e/                        # Playwright specs
 ```
 
-## Make wrappers (optional shortcuts)
+## Layers and boundaries
 
-A root `Makefile` wraps the most common commands so they are identical across machines (`make help`, `make dev`, `make test`, `make gates`, `make setup`). Convenience only — the canonical commands are the npm scripts above.
+| Layer                     | Purpose                               | Rule                                                |
+| ------------------------- | ------------------------------------- | --------------------------------------------------- |
+| Pages/routes              | compose a screen, wire data           | thin; delegate rendering to components              |
+| Container components      | fetch via hooks, hold local UI state  | no presentation details                             |
+| Presentational components | render props, emit callbacks          | pure, no data fetching — easy to test               |
+| Hooks                     | server-state (Query) & reusable logic | one concern per hook                                |
+| Stores (Zustand)          | shared client-state only              | no server data (docs/ai/rules/state-management.md) |
+| API layer                 | typed client + mappers                | the only place that talks HTTP                      |
+| Theme                     | design tokens                         | no magic values in components                       |
 
-## Contract refresh (deliberate, reviewed)
+## Principles
+
+- **Simplicity first.** No premature abstraction or global store.
+- **Presentational/container split** so rendering is testable in isolation.
+- **Every screen — with tests (RTL + Playwright), the four states, and a feature README entry.**
+- **Server-state in Query, client-state in Zustand/local** — never blurred.
+
+> **Skill:** activate the `architecture-designer` skill for layer-boundary and feature-folder recipes.
+
+<!-- END SOURCE docs/ai/rules/architecture.md -->
+
+
+<!-- SOURCE docs/ai/rules/tdd.md SHA256 739c8335ea3fd0a82357039ad30f9f1e80c759aeb2e293ddc530df2948764791 -->
+
+# TDD in TypeScript / React (mandatory)
+
+## Iron rule
+
+**No line of production component, hook, or store code without a failing test first.**
+
+Cycle for each unit of functionality:
+
+1. **RED** — write a test describing the expected user-visible behavior. Run it — it must fail for the expected reason (the behavior is missing), not because of an import/type error.
+2. **GREEN** — write the MINIMAL code to make the test pass. No premature generalization, no props/states nobody tests yet.
+3. **REFACTOR** — clean up component, hook, and test, tests stay green.
+
+Repeat in small steps. One test → a bit of code → green → refactor.
+
+> GREEN may use a temporary stub / hardcoded return to go green fast — but every stub must be marked `// STUB:` and recorded in `docs/STUBS.md`, and must never reach `main` unlogged. Rules and the CI gate: docs/ai/rules/no-stubs.md.
+
+## Double-loop TDD — outside-in at the UI boundary
+
+This is our adaptation of Harry Percival's _Obey the Testing Goat_ double-loop to a React SPA. We keep his discipline — test-first, Red-Green-Refactor, minimal code, **test behavior not implementation** — and we keep his **outer loop as a real user-facing functional test**. For a React app the user-facing boundary is the **rendered UI driven through the browser**, so:
+
+- **Outer loop (acceptance / functional / E2E):** a failing **Playwright** test that drives the real app in a browser as a user would — navigates a route, types, clicks, and asserts on what the user sees. The network is stubbed at the boundary (Playwright route interception or a running MSW worker) so the test is deterministic and does not need the live backend. It goes green only when the whole vertical slice works end to end: routing, data fetching, rendering, the success state, and the error/empty states.
+- **Inner loop (unit / component):** fast RED → GREEN → REFACTOR cycles with **Vitest + React Testing Library**, mocking the network with **MSW** (Mock Service Worker). These cover a single component's states, a custom hook's behavior, a Zustand store's transitions, a mapper in the API layer, and validation logic — the small steps that make the outer Playwright test pass.
+
+Flow per feature: **outer Playwright test RED → run the inner Vitest/RTL loop (RED→GREEN→REFACTOR) until the outer test is GREEN → refactor.** This maps onto the pipeline: `ui-architect` fixes the component/route contract → `tester` writes the failing outer Playwright test and the first failing RTL test → `react-developer` greens them via inner loops.
+
+Why MSW and not hand-rolled mocks: MSW intercepts at the network layer (`fetch`/`XHR`), so components and TanStack Query hooks run **exactly the code path they run in production** — only the HTTP response is faked. This gives the same "real boundary" parity that a real test database gives a backend, without coupling tests to implementation details of the fetch layer. The MSW handlers are derived from the external contract repo's OpenAPI schema (`VadayI/claude-api-contract`, docs/ai/rules/api-contract.md), so the mocked shapes cannot drift from the real API.
+
+## Test behavior, not implementation (RTL discipline)
+
+React Testing Library exists to make you test what the user experiences, not how the component is built. This is the single most important habit for durable frontend tests.
+
+- **Query the way a user (or assistive tech) finds things:** `getByRole`, `getByLabelText`, `getByText`, `getByPlaceholderText`. Reserve `getByTestId` for the rare case with no accessible handle.
+- **Never assert on:** component internal state, a hook's variable names, CSS class names, the number of renders, or which child component was called. These are implementation; they change on refactor and give false failures.
+- **Interact like a user:** drive events with `@testing-library/user-event` (real focus/keyboard/click sequencing), not by calling handlers directly.
+- **Async UI:** wait for the _result the user sees_ with `findBy*` / `waitFor` — never `setTimeout`. Assert the spinner appears, then the data row appears, then the spinner is gone.
+- A test that has to import internals to work is testing the wrong thing — rewrite it against the rendered output.
+
+## What to test / what to skip
+
+**Always test:**
+
+- every interactive component: its loading, success, **empty**, and **error** states (the four states are mandatory for anything that fetches);
+- form validation (invalid input → visible error, submit disabled/enabled), and successful submit (the mutation fires with the right payload);
+- custom hooks (`use*`) and Zustand stores — their transitions and edge cases;
+- routing/guards (authenticated vs anonymous redirects), and URL/query-param-driven state;
+- the API layer mappers (DTO → view model) and error normalization;
+- **accessibility**: each component passes `jest-axe` with no violations; key flows are keyboard-only operable (docs/ai/rules/accessibility.md);
+- a Playwright happy-path journey per feature, plus the primary error path.
+
+**Can skip:**
+
+- purely presentational components with no logic and no branching (a styled wrapper) — though an a11y smoke test is cheap and encouraged;
+- third-party library internals (MUI, Router, Query) — test _your_ usage, not their code;
+- exact pixel layout (that is visual-regression territory for `qa`, not unit tests).
+
+## Triangulation
+
+Assert behavior from at least 2–3 distinct cases (different inputs → different rendered output) so a hardcoded/stub return cannot stay green. E.g. a list component is tested with an empty list (empty state), one item, and many items (and a fetch error) — `return null` or a hardcoded row cannot pass all four. See docs/ai/rules/no-stubs.md.
+
+## Order for a frontend feature
+
+1. `ui-architect` fixes the contract: route(s), the component tree and each component's props, the four UI states, which API endpoints (from the OpenAPI contract) the feature consumes, the TanStack Query keys and any Zustand store shape, and the a11y requirements.
+2. `tester` writes:
+   - a **Playwright** outer test for the user journey (RED — the route/screen does not exist yet);
+   - the first failing **Vitest + RTL** component test (states + interaction) with **MSW** handlers for the endpoints.
+3. `react-developer` adds the component / hook / store / API client code — just enough to green the tests, via inner loops. Any stub used to go green is marked + logged per docs/ai/rules/no-stubs.md.
+4. Refactor + `eslint --fix` + `prettier`. Outer + inner tests stay green.
+
+## Tools
+
+- `vitest` + `@testing-library/react` + `@testing-library/user-event` + `@testing-library/jest-dom` (matchers).
+- `msw` for network mocking (a shared `src/test/server.ts` for Node tests, `src/test/browser.ts` worker for dev/Playwright).
+- `jest-axe` (component a11y) and `@axe-core/playwright` (E2E a11y).
+- `@playwright/test` for the outer loop.
+- Test data via small typed factories in `src/test/factories/` (no inline fixtures duplicated across tests).
+
+## Test structure & naming
+
+- AAA: Arrange / Act / Assert.
+- Names: `<subject> <condition> <expectation>` (e.g. `TodoList renders empty state when no todos`).
+- Colocate component tests next to the source (`TodoList.test.tsx`); E2E specs live in `e2e/`.
+
+## Commands
 
 ```bash
-npm run api:pull         # pull the contract openapi.yml from VadayI/claude-api-contract (approved non-secret contract pin/environment)
-npm run api:types        # regenerate types; review the diff for breaking changes
+npm run test            # vitest watch (inner loop)
+npx vitest run <path>   # targeted run of the changed area (agents)
+npm run test:run        # vitest once — full suite: the user runs it (D12, node-commands.md)
+npm run test:cov        # vitest with coverage — full suite (user)
+npm run e2e             # playwright run (outer loop) — full suite (user); agents: npx playwright test <spec>
+npm run e2e:ui          # playwright UI mode (debug the journey)
+npm run lint            # eslint
+npm run typecheck       # tsc --noEmit
 ```
 
-## Staging (VPS, Debian)
+> **Skills:** activate the `vitest-rtl-tdd` (inner loop) and `playwright-e2e` (outer loop) skills for concrete test recipes.
 
-Deployment is a separate authorized action, never an implicit wrap-up step.
+<!-- END SOURCE docs/ai/rules/tdd.md -->
 
-The production build is static files served by nginx. Deploy = build + sync `dist/` (or build the Docker image) on the VPS behind a reverse proxy with its own subdomain.
 
-```bash
-ssh <user>@<STAGING_HOST>
-cd ~/projects/<project>
-git pull
-docker compose -f docker-compose.staging.yml up -d --build   # builds + serves dist/ via nginx
-```
+## Path-scoped rules (pointers)
 
-> Mobile testing — open the staging subdomain in the phone's browser.
+Read the full source before creating, editing or reviewing a matching file.
 
-<!-- END SOURCE docs/ai/rules/node-commands.md -->
+- `docs/ai/rules/environment.md` — `.claude/settings.json`, `.mcp.json`, `.env.example`, `.nvmrc`, `scripts/setup-wsl.sh`, `scripts/detect-env.mjs`, `scripts/session-start.mjs`, `scripts/session-start.sh`, `scripts/install.sh`
+- `docs/ai/rules/node-commands.md` — `package.json`, `package-lock.json`, `Makefile`, `scripts/*.sh`, `scripts/*.mjs`
+- `docs/ai/rules/api-contract.md` — `src/lib/api/**`, `src/features/*/api/**`, `src/mocks/**`, `contract.lock.json`, `scripts/api-pull.mjs`, `scripts/check_contract_sync.sh`, `scripts/check_types_drift.sh`, `**/api_CONTRACT_ISSUES.md`
+- `docs/ai/rules/design-reference.md` — `src/theme/**`, `docs/design/**`, `design/**`
+- `docs/ai/rules/auth.md` — `src/lib/auth/**`, `src/features/auth/**`, `src/app/guards/**`
+- `docs/ai/rules/component-contract.md` — `src/components/**`, `src/features/*/components/**`, `**/*Page.tsx`
+- `docs/ai/rules/forms-and-validation.md` — `**/*Form.tsx`, `**/*Form.test.tsx`, `**/*.schema.ts`
+- `docs/ai/rules/state-management.md` — `src/lib/query/**`, `**/hooks/**`, `**/*Store.ts`, `**/keys.ts`
+- `docs/ai/rules/accessibility.md` — `src/**/*.tsx`, `e2e/**`
+- `docs/ai/rules/mcp-stack.md` — `.mcp.json`
+- `docs/ai/rules/feature-readme.md` — `src/features/*/README.md`, `FEATURE_README.md`, `scripts/check_feature_readmes.sh`
 
 
 <!-- END ROLE PACK project-onboarding -->

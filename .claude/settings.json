@@ -88,6 +88,11 @@
     "VITE_API_BASE_URL": "http://localhost:8000",
     "CLAUDE_CODE_DISABLE_1M_CONTEXT": "1"
   },
+  "enabledPlugins": {
+    "github@claude-plugins-official": true,
+    "context7@claude-plugins-official": true,
+    "playwright@claude-plugins-official": true
+  },
   "hooks": {
     "PreToolUse": [
       {
@@ -149,5 +154,5 @@
       }
     ]
   },
-  "_last_reviewed": "2026-11-30"
+  "_last_reviewed": "2026-12-10"
 }
