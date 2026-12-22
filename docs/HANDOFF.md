@@ -1,3 +1,13 @@
+## 2026-12-10 — P12 W1 catalog v2, role packs, effort and plugin baseline (consumer)
+
+Branch `feat/p12-foundation` from `main`. Contract P12 W1 merged 2026-12-22 (#76, `c835f9c`); core on the integrated pin (contract `c835f9c`). Merge of this repository — on the user's command (D01).
+
+- `docs/ai/catalog.json` v2: `role-pack` delivery and path-scoped rules (largest pack 136.3 → 38.6 KB), `effort` per role (`docs/ai/model-effort.md`), `model_policy.py` in CI (legacy paths warn until W2); D24 baseline — ADR 0032 (github, context7, playwright; pinned `.mcp.json`); readiness `note_sha256` and stack `target_commands`.
+- Dependency security fix for the npm audit gate (not P12-specific): `parse5` 8.1.1, `semver` 6.3.2/7.8.6, `minimatch` 11.0.21.
+- This session: `docs/sessions/20261210T095338Z-claude-a1b03f.md`.
+- Manual acceptance W1 (2026-12-10, WSL sandboxes, Claude Code 2.1.341) — PASS (a), (c), (d), (e); native Windows `-Step Test` OK. Live Codex checks are postponed by the user's decision (2026-12-22) until the Claude part is finished: NOT_VERIFIED on Codex 0.175.0. `onFailure: "block"` in project-local `.codex/hooks.json` does not block (WSL), so it is not adopted (P12-20).
+- Next: merge on command (Round 2 of `MERGE-P12W1`); then P12 W2 (`feat/p12-migration`: legacy roles, commands and skills, P12a).
+
 ## 2026-12-02 — P11 deployment-readiness and react.bundle-secrets (consumer)
 
 Branch `feat/p11-readiness` from `main`. Contract P11 merged 2026-12-04 (#75, `511a8cb`); core on the integrated pin (contract `511a8cb`). Merge of this repository — on the user's command (D01).
