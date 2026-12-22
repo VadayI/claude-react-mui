@@ -1,6 +1,6 @@
 {
-  "schema_version": 1,
-  "phase": "P06 integrated; P07 shared state pending; not family acceptance",
+  "schema_version": 2,
+  "phase": "P12-W1-role-scoped-packs",
   "rules": [
     {
       "id": "accessibility",
@@ -21,7 +21,11 @@
         "deployment-readiness"
       ],
       "dependencies": [],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers.",
+      "paths": [
+        "src/**/*.tsx",
+        "e2e/**"
+      ]
     },
     {
       "id": "api-contract",
@@ -47,7 +51,17 @@
         "no-stubs",
         "state-management"
       ],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers.",
+      "paths": [
+        "src/lib/api/**",
+        "src/features/*/api/**",
+        "src/mocks/**",
+        "contract.lock.json",
+        "scripts/api-pull.mjs",
+        "scripts/check_contract_sync.sh",
+        "scripts/check_types_drift.sh",
+        "**/api_CONTRACT_ISSUES.md"
+      ]
     },
     {
       "id": "architecture",
@@ -63,7 +77,7 @@
         "feature-readme",
         "state-management"
       ],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers."
     },
     {
       "id": "auth",
@@ -76,7 +90,12 @@
         "deployment-readiness"
       ],
       "dependencies": [],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers.",
+      "paths": [
+        "src/lib/auth/**",
+        "src/features/auth/**",
+        "src/app/guards/**"
+      ]
     },
     {
       "id": "code-style",
@@ -95,7 +114,13 @@
         "feature-readme",
         "git-operations"
       ],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers.",
+      "paths": [
+        "src/**/*.ts",
+        "src/**/*.tsx",
+        "eslint.config.js",
+        "tsconfig*.json"
+      ]
     },
     {
       "id": "component-contract",
@@ -115,7 +140,12 @@
         "api-contract",
         "tdd"
       ],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers.",
+      "paths": [
+        "src/components/**",
+        "src/features/*/components/**",
+        "**/*Page.tsx"
+      ]
     },
     {
       "id": "dependencies-and-supply-chain",
@@ -134,7 +164,12 @@
         "performance-budgets",
         "upgrade-policy"
       ],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers.",
+      "paths": [
+        "package.json",
+        "package-lock.json",
+        "scripts/npm-audit-exceptions.json"
+      ]
     },
     {
       "id": "design-reference",
@@ -157,7 +192,12 @@
         "component-contract",
         "mcp-stack"
       ],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers.",
+      "paths": [
+        "src/theme/**",
+        "docs/design/**",
+        "design/**"
+      ]
     },
     {
       "id": "environment",
@@ -170,7 +210,18 @@
         "project-onboarding"
       ],
       "dependencies": [],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers.",
+      "paths": [
+        ".claude/settings.json",
+        ".mcp.json",
+        ".env.example",
+        ".nvmrc",
+        "scripts/setup-wsl.sh",
+        "scripts/detect-env.mjs",
+        "scripts/session-start.mjs",
+        "scripts/session-start.sh",
+        "scripts/install.sh"
+      ]
     },
     {
       "id": "feature-readme",
@@ -190,7 +241,12 @@
       "dependencies": [
         "api-contract"
       ],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers.",
+      "paths": [
+        "src/features/*/README.md",
+        "FEATURE_README.md",
+        "scripts/check_feature_readmes.sh"
+      ]
     },
     {
       "id": "forms-and-validation",
@@ -213,7 +269,12 @@
         "state-management",
         "tdd"
       ],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers.",
+      "paths": [
+        "**/*Form.tsx",
+        "**/*Form.test.tsx",
+        "**/*.schema.ts"
+      ]
     },
     {
       "id": "git-operations",
@@ -228,7 +289,8 @@
         "project-onboarding"
       ],
       "dependencies": [],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers.",
+      "core": true
     },
     {
       "id": "i18n-and-formatting",
@@ -246,7 +308,13 @@
         "accessibility",
         "component-contract"
       ],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers.",
+      "paths": [
+        "src/locales/**",
+        "src/lib/i18n.ts",
+        "scripts/seed-i18n.py",
+        "i18n/**"
+      ]
     },
     {
       "id": "living-plan",
@@ -267,7 +335,11 @@
         "surgical-changes",
         "workflow"
       ],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers.",
+      "paths": [
+        "docs/plans/**",
+        "**/plan.md"
+      ]
     },
     {
       "id": "mcp-stack",
@@ -279,7 +351,10 @@
       "dependencies": [
         "design-reference"
       ],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers.",
+      "paths": [
+        ".mcp.json"
+      ]
     },
     {
       "id": "no-stubs",
@@ -298,7 +373,8 @@
         "deployment-readiness"
       ],
       "dependencies": [],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers.",
+      "core": true
     },
     {
       "id": "node-commands",
@@ -311,7 +387,14 @@
         "project-onboarding"
       ],
       "dependencies": [],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers.",
+      "paths": [
+        "package.json",
+        "package-lock.json",
+        "Makefile",
+        "scripts/*.sh",
+        "scripts/*.mjs"
+      ]
     },
     {
       "id": "observability-and-errors",
@@ -330,7 +413,14 @@
         "auth",
         "component-contract"
       ],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers.",
+      "paths": [
+        "src/main.tsx",
+        "src/app/App.tsx",
+        "src/components/RouteFallback.tsx",
+        "**/*ErrorBoundary*.tsx",
+        "src/lib/api/client.ts"
+      ]
     },
     {
       "id": "performance-budgets",
@@ -349,7 +439,12 @@
         "code-style",
         "component-contract"
       ],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers.",
+      "paths": [
+        ".performance-budget.json",
+        "vite.config.ts",
+        "scripts/check_bundle_size.sh"
+      ]
     },
     {
       "id": "preflight",
@@ -362,7 +457,8 @@
         "api-contract",
         "design-reference"
       ],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers.",
+      "core": true
     },
     {
       "id": "routing-and-data-loading",
@@ -384,7 +480,15 @@
         "state-management",
         "verification"
       ],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers.",
+      "paths": [
+        "src/app/router.tsx",
+        "src/app/guards/**",
+        "**/*Page.tsx",
+        "docs/project-state/routes.json",
+        "**/routes.json",
+        "scripts/check_routes_registry.sh"
+      ]
     },
     {
       "id": "state-management",
@@ -405,7 +509,13 @@
         "api-contract",
         "auth"
       ],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers.",
+      "paths": [
+        "src/lib/query/**",
+        "**/hooks/**",
+        "**/*Store.ts",
+        "**/keys.ts"
+      ]
     },
     {
       "id": "surgical-changes",
@@ -425,7 +535,7 @@
         "no-stubs",
         "workflow"
       ],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers."
     },
     {
       "id": "tdd",
@@ -445,7 +555,7 @@
         "api-contract",
         "no-stubs"
       ],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers."
     },
     {
       "id": "upgrade-policy",
@@ -464,7 +574,12 @@
         "environment",
         "performance-budgets"
       ],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers.",
+      "paths": [
+        "package.json",
+        "package-lock.json",
+        "renovate.json"
+      ]
     },
     {
       "id": "user-guides",
@@ -481,7 +596,12 @@
         "api-contract",
         "verification"
       ],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers.",
+      "paths": [
+        "docs/guides/**",
+        "**/guides_*.md",
+        "scripts/check_guides_sync.sh"
+      ]
     },
     {
       "id": "verification",
@@ -500,7 +620,8 @@
       "dependencies": [
         "api-contract"
       ],
-      "review": "full source read; explicit links + Binds + transitive closure + conservative pilot delivery"
+      "review": "Full source preserved. P12 W1 (D21): core rules ride in every pack; file-bound rules are path-scoped pointers.",
+      "core": true
     },
     {
       "id": "workflow",
@@ -528,25 +649,24 @@
         "environment",
         "feature-readme",
         "forms-and-validation",
-        "git-operations",
         "i18n-and-formatting",
         "living-plan",
         "mcp-stack",
-        "no-stubs",
         "node-commands",
         "observability-and-errors",
         "performance-budgets",
-        "preflight",
         "routing-and-data-loading",
         "state-management",
         "surgical-changes",
         "tdd",
         "upgrade-policy",
-        "user-guides",
-        "verification"
+        "user-guides"
       ],
-      "delivery": "file-list",
-      "reason": "Conservative full-rule delivery for pilot; no unmeasured pruning. Coordinator-only workflow excluded."
+      "delivery": "role-pack",
+      "reason": "P12 W1 (D21, Q15): role pack with core rules, TDD, architecture and surgical changes in full; file-bound rules are path-scoped pointers.",
+      "description": "Designs the screen, route and component contract and the server/client state split before tests and code",
+      "effort": "high",
+      "color": "purple"
     },
     "react-developer": {
       "path": "docs/ai/roles/react-developer.md",
@@ -562,25 +682,24 @@
         "environment",
         "feature-readme",
         "forms-and-validation",
-        "git-operations",
         "i18n-and-formatting",
         "living-plan",
         "mcp-stack",
-        "no-stubs",
         "node-commands",
         "observability-and-errors",
         "performance-budgets",
-        "preflight",
         "routing-and-data-loading",
         "state-management",
         "surgical-changes",
         "tdd",
         "upgrade-policy",
-        "user-guides",
-        "verification"
+        "user-guides"
       ],
-      "delivery": "file-list",
-      "reason": "Conservative full-rule delivery for pilot; no unmeasured pruning. Coordinator-only workflow excluded."
+      "delivery": "role-pack",
+      "reason": "P12 W1 (D21, Q15): role pack with core rules, TDD, architecture and surgical changes in full; file-bound rules are path-scoped pointers.",
+      "description": "Implements the minimal React, MUI and TanStack Query code that turns the failing tests green",
+      "effort": "medium",
+      "color": "green"
     },
     "tester": {
       "path": "docs/ai/roles/tester.md",
@@ -596,25 +715,24 @@
         "environment",
         "feature-readme",
         "forms-and-validation",
-        "git-operations",
         "i18n-and-formatting",
         "living-plan",
         "mcp-stack",
-        "no-stubs",
         "node-commands",
         "observability-and-errors",
         "performance-budgets",
-        "preflight",
         "routing-and-data-loading",
         "state-management",
         "surgical-changes",
         "tdd",
         "upgrade-policy",
-        "user-guides",
-        "verification"
+        "user-guides"
       ],
-      "delivery": "file-list",
-      "reason": "Conservative full-rule delivery for pilot; no unmeasured pruning. Coordinator-only workflow excluded."
+      "delivery": "role-pack",
+      "reason": "P12 W1 (D21, Q15): role pack with core rules, TDD, architecture and surgical changes in full; file-bound rules are path-scoped pointers.",
+      "description": "Writes the failing Vitest and Testing Library test first, then edge, error and accessibility cases",
+      "effort": "medium",
+      "color": "cyan"
     },
     "reviewer": {
       "path": "docs/ai/roles/reviewer.md",
@@ -630,25 +748,24 @@
         "environment",
         "feature-readme",
         "forms-and-validation",
-        "git-operations",
         "i18n-and-formatting",
         "living-plan",
         "mcp-stack",
-        "no-stubs",
         "node-commands",
         "observability-and-errors",
         "performance-budgets",
-        "preflight",
         "routing-and-data-loading",
         "state-management",
         "surgical-changes",
         "tdd",
         "upgrade-policy",
-        "user-guides",
-        "verification"
+        "user-guides"
       ],
-      "delivery": "file-list",
-      "reason": "Conservative full-rule delivery for pilot; no unmeasured pruning. Coordinator-only workflow excluded."
+      "delivery": "role-pack",
+      "reason": "P12 W1 (D21, Q15): role pack with core rules, TDD, architecture and surgical changes in full; file-bound rules are path-scoped pointers.",
+      "description": "Reviews frontend changes for architecture, contract, accessibility, tests and surgical scope without editing",
+      "effort": "high",
+      "color": "orange"
     },
     "deployment-readiness": {
       "path": "docs/ai/roles/deployment-readiness.md",
@@ -662,29 +779,45 @@
         "environment",
         "feature-readme",
         "forms-and-validation",
-        "git-operations",
-        "no-stubs",
         "node-commands",
         "performance-budgets",
         "state-management",
         "tdd",
         "upgrade-policy",
-        "verification"
+        "design-reference",
+        "architecture",
+        "mcp-stack"
       ],
-      "delivery": "file-list",
+      "delivery": "role-pack",
       "read_only": false,
-      "reason": "P11 (D04): readiness evidence and report; writes only .ai-runtime/readiness, docs/deploy and project.json after consent."
+      "reason": "P11 (D04): readiness evidence and report; writes only .ai-runtime/readiness, docs/deploy and project.json after consent. + P12 W1 (D21, Q15): role pack with core rules in full; file-bound rules are path-scoped pointers.",
+      "description": "Decides deployment readiness of an exact revision from runner results and shown evidence; never deploys",
+      "effort": "medium",
+      "color": "yellow"
     },
     "project-onboarding": {
       "path": "docs/ai/roles/project-onboarding.md",
       "rules": [
         "environment",
-        "git-operations",
-        "node-commands"
+        "node-commands",
+        "api-contract",
+        "design-reference",
+        "auth",
+        "component-contract",
+        "forms-and-validation",
+        "state-management",
+        "accessibility",
+        "architecture",
+        "mcp-stack",
+        "tdd",
+        "feature-readme"
       ],
-      "delivery": "file-list",
+      "delivery": "role-pack",
       "read_only": false,
-      "reason": "P11 Q2 (D04): role for the P10 project-onboarding workflow; writes only the run directory and the reviewed apply plan."
+      "reason": "P11 Q2 (D04): role for the P10 project-onboarding workflow; writes only the run directory and the reviewed apply plan. + P12 W1 (D21, Q15): role pack with core rules in full; file-bound rules are path-scoped pointers.",
+      "description": "Audits a foreign project for onboarding through read-only inventory and a reviewed apply plan",
+      "effort": "medium",
+      "color": "blue"
     }
   },
   "workflows": {
@@ -712,5 +845,8 @@
     "performance-budgets",
     "routing-and-data-loading",
     "upgrade-policy"
-  ]
+  ],
+  "budgets": {
+    "role_pack_kb": 40
+  }
 }

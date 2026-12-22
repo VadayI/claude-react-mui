@@ -4,6 +4,8 @@ The common workflow has no direct dependency on a Claude marketplace or a named
 plugin. Use installed authorized tools, CLI or official documentation as available.
 Never install plugins, activate duplicate servers or modify global trust merely
 to satisfy a template recommendation. Project files cannot grant themselves trust.
+The committed baseline and the pinned `.mcp.json` fallback are recorded in
+ADR 0032 (D24); `/plugins` compares them with the installed plugins.
 
 | Capability | Optional implementation | Equivalent |
 | --- | --- | --- |

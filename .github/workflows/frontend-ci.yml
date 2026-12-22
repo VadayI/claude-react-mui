@@ -39,6 +39,9 @@ jobs:
           python scripts/ai/generate_adapters.py --check
           python scripts/ai/generate.py --check
 
+      - name: Gate — role effort and model policy (D22)
+        run: python scripts/ai/model_policy.py --root .
+
       - name: Gate — AI delivery tests
         run: python -m unittest discover -s scripts/ai -p 'test_*.py'
 
